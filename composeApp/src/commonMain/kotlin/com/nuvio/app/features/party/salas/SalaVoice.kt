@@ -1,0 +1,128 @@
+package com.nuvio.app.features.party.salas
+
+import androidx.compose.runtime.Composable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class SalaIceServer(val url: String, val username: String?, val credential: String?)
+
+/** The platform's WebRTC: one audio link to each other person in the call. */
+interface SalaVoiceEngine {
+    fun start(iceServers: List<SalaIceServer>, send: (to: String, data: String) -> Unit)
+
+    /** We just arrived, so we make the first move with [peer]. */
+    fun offer(peer: String)
+    fun signal(from: String, data: String)
+
+    /** Keeps only the links to [present]. */
+    fun retain(present: Set<String>)
+    fun setMuted(muted: Boolean)
+    fun setVolume(peer: String, volume: Float)
+    fun stop()
+}
+
+data class SalaVoiceState(
+    val joined: Boolean = false,
+    val joining: Boolean = false,
+    val muted: Boolean = false,
+    /** Only speaking while the button is held. */
+    val pushToTalk: Boolean = false,
+    val volumes: Map<String, Float> = emptyMap(),
+)
+
+/** Voice chat of the room. The server only relays the set-up messages; audio goes phone to phone (or TURN). */
+object SalaVoice {
+    var engine: SalaVoiceEngine? = null
+
+    /** Returns a function that asks for the microphone and reports the answer. */
+    var microphone: (@Composable (onResult: (Boolean) -> Unit) -> () -> Unit)? = null
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val _state = MutableStateFlow(SalaVoiceState())
+    val state = _state.asStateFlow()
+
+    /** The room has shown us in the call, so vanishing from it later means we were dropped. */
+    private var confirmed = false
+
+    init {
+        scope.launch {
+            SalaSession.state.collect { sala ->
+                if (!_state.value.joined) return@collect
+                val room = sala.room
+                val me = room?.members?.firstOrNull { it.id == sala.memberId }
+                // Gone from the room, or the connection was renewed and the server forgot the call.
+                if (me?.voice == true) confirmed = true
+                if (me == null || (confirmed && sala.connected && !me.voice)) {
+                    drop()
+                } else {
+                    engine?.retain(room.members.filter { it.voice && it.id != me.id }.map { it.id }.toSet())
+                }
+            }
+        }
+    }
+
+    /**
+     * Call after the microphone was allowed. Runs on the call's own scope, so closing the screen
+     * half way cannot leave the server thinking we are talking.
+     */
+    fun join(onFailed: () -> Unit) {
+        val engine = engine ?: return
+        if (_state.value.joined || _state.value.joining) return
+        _state.update { it.copy(joining = true) }
+        scope.launch {
+            val roomId = SalaSession.state.value.room?.roomId
+            val call = SalaSession.voiceJoin()
+            // Left, removed or ended while we were waiting: no call to start.
+            if (roomId == null || SalaSession.state.value.room?.roomId != roomId) {
+                _state.value = SalaVoiceState()
+                return@launch
+            }
+            if (call == null) {
+                _state.value = SalaVoiceState()
+                onFailed()
+                return@launch
+            }
+            engine.start(call.iceServers) { to, data -> scope.launch { SalaSession.voiceSignal(to, data) } }
+            call.peers.forEach(engine::offer)
+            confirmed = false
+            _state.value = SalaVoiceState(joined = true)
+        }
+    }
+
+    fun leave() {
+        if (!_state.value.joined) return
+        drop()
+        scope.launch { SalaSession.voiceLeave() }
+    }
+
+    private fun drop() {
+        engine?.stop()
+        _state.value = SalaVoiceState()
+    }
+
+    fun onSignal(from: String, data: String) {
+        scope.launch { if (_state.value.joined) engine?.signal(from, data) }
+    }
+
+    fun setMuted(muted: Boolean) {
+        if (!_state.value.joined) return
+        engine?.setMuted(muted)
+        _state.update { it.copy(muted = muted) }
+        scope.launch { SalaSession.voiceMute(muted) }
+    }
+
+    fun setPushToTalk(enabled: Boolean) {
+        _state.update { it.copy(pushToTalk = enabled) }
+        setMuted(enabled)
+    }
+
+    fun setVolume(peer: String, volume: Float) {
+        engine?.setVolume(peer, volume)
+        _state.update { it.copy(volumes = it.volumes + (peer to volume)) }
+    }
+}

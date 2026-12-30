@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sala_player_reply_hint">Respuesta corta…</string>
+    <string name="sala_player_send">Enviar</string>
+    <string name="sala_player_other_version">Otra versión del vídeo: %1$s</string>
+    <string name="sala_player_your_version">Tu vídeo es otra versión del de la sala</string>
+</resources>

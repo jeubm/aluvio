@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Guardados</string>
+    <string name="media_on_this_phone">En este teléfono</string>
+    <string name="media_account">Cuenta</string>
+    <string name="media_settings">Ajustes</string>
+    <string name="media_party">Fiesta</string>
+    <string name="media_queue">Cola</string>
+    <string name="media_lyrics">Letra</string>
+    <string name="media_downloads">Descargas</string>
+    <string name="media_back">Atrás</string>
+    <string name="media_search">Buscar</string>
+    <string name="media_more_options">Más opciones</string>
+    <string name="media_play">Reproducir</string>
+    <string name="media_pause">Pausa</string>
+    <string name="media_next">Siguiente</string>
+    <string name="media_more">Más</string>
+    <string name="media_account_title">Cuenta de %1$s</string>
+    <string name="media_account_specific">Este inicio de sesión es solo para %1$s y el perfil actual.</string>
+    <string name="media_selected">Seleccionada</string>
+    <string name="media_enter_code">Escribe %1$s en %2$s</string>
+    <string name="media_open_activation">Abrir activación</string>
+    <string name="media_cancel">Cancelar</string>
+    <string name="media_add_account">Añadir cuenta</string>
+    <string name="media_sign_in">Iniciar sesión</string>
+    <string name="media_sign_out">Cerrar sesión</string>
+    <string name="media_refresh">Actualizar</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_title">Menu &amp; pages</string>
+    <string name="menu_description">Which pages are in the bar or under More</string>
+    <string name="menu_pages">Pages</string>
+    <string name="menu_hint">Choose where each page goes. The bar holds %1$d buttons, More included. Drag to reorder.</string>
+    <string name="menu_reset">Reset</string>
+    <string name="menu_bar">Bar</string>
+    <string name="menu_more">More</string>
+    <string name="menu_off">Off</string>
+    <string name="menu_edit">Edit menu</string>
+    <string name="menu_moved">Moved to More to make room</string>
+    <string name="menu_drag">Drag to reorder</string>
+</resources>

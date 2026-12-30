@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Saved</string>
+    <string name="media_on_this_phone">On this phone</string>
+    <string name="media_account">Account</string>
+    <string name="media_settings">Settings</string>
+    <string name="media_party">Party</string>
+    <string name="media_queue">Queue</string>
+    <string name="media_lyrics">Lyrics</string>
+    <string name="media_downloads">Downloads</string>
+    <string name="media_back">Back</string>
+    <string name="media_search">Search</string>
+    <string name="media_more_options">More options</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_next">Next</string>
+    <string name="media_more">More</string>
+    <string name="media_account_title">%1$s account</string>
+    <string name="media_account_specific">This sign-in is specific to %1$s and the current profile.</string>
+    <string name="media_selected">Selected</string>
+    <string name="media_enter_code">Enter %1$s at %2$s</string>
+    <string name="media_open_activation">Open activation</string>
+    <string name="media_cancel">Cancel</string>
+    <string name="media_add_account">Add account</string>
+    <string name="media_sign_in">Sign in</string>
+    <string name="media_sign_out">Sign out</string>
+    <string name="media_refresh">Refresh</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_trailer_mute">Silenciar tráiler</string>
+    <string name="a11y_trailer_unmute">Activar sonido del tráiler</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_trailer_mute">Mute trailer</string>
+    <string name="a11y_trailer_unmute">Unmute trailer</string>
+</resources>

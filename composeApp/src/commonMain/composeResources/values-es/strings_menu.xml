@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_title">Menú y funciones</string>
+    <string name="menu_description">Qué páginas están en la barra o en Más</string>
+    <string name="menu_pages">Páginas</string>
+    <string name="menu_hint">Elige dónde va cada página. En la barra caben %1$d botones, contando Más. Arrastra para cambiar el orden.</string>
+    <string name="menu_reset">Restablecer</string>
+    <string name="menu_bar">Barra</string>
+    <string name="menu_more">Más</string>
+    <string name="menu_off">Desactivado</string>
+    <string name="menu_edit">Editar menú</string>
+    <string name="menu_moved">Movido a Más para hacer sitio</string>
+    <string name="menu_drag">Arrastra para reordenar</string>
+</resources>
