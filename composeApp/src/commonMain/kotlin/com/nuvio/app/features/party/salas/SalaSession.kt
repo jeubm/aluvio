@@ -32,9 +32,14 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.core.ui.NuvioToastController
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.sala_update_app
+import org.jetbrains.compose.resources.getString
 
 /** Planned address: the server is not deployed yet. */
-private const val SALAS_URL = "https://salas.jbejarano.com"
+internal const val SALAS_URL = "https://salas.jbejarano.com"
 
 data class SalaState(
     val room: SalaSnapshot? = null,
@@ -44,6 +49,10 @@ data class SalaState(
     val typing: Map<String, String> = emptyMap(),
     /** The host's shared link, as sent. */
     val sharedStream: JsonObject? = null,
+    /** Guests who asked the host to run the room: member id to name. */
+    val controlAsks: Map<String, String> = emptyMap(),
+    /** A guest who asked for the host's link, by name. */
+    val linkAsk: String? = null,
     /** The messages from before we arrived have been read. */
     val historyLoaded: Boolean = false,
     /** Guests' pending play/pause/seek requests, for the host and co-hosts. */
@@ -59,7 +68,7 @@ enum class SalaNotice { Ended, Removed }
 
 /**
  * The one room this device is in. State only changes on the main thread.
- * shortcut: the resume token lives in memory, so killing the app leaves the room; persist it if that hurts.
+ * The resume keys are saved, so reopening the app gets back in while the server still holds the place (2 minutes).
  */
 object SalaSession {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -73,9 +82,41 @@ object SalaSession {
     /** Messages that are just an emoji, to float over the video. */
     val videoReactions = _videoReactions.asSharedFlow()
 
+    private val _reactions = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    /** Every emoji someone sends, alone or onto a message, for the room button. */
+    val reactions = _reactions.asSharedFlow()
+
     private var socket: SalaSocket? = null
     private var resumeToken: String? = null
     private var resumeJob: Job? = null
+
+    /** Proves room membership to the server's HTTP routes; null when out of a room. */
+    val authorization: String?
+        get() {
+            val room = _state.value.room ?: return null
+            return "Bearer ${room.roomId}.${_state.value.memberId ?: return null}.${resumeToken ?: return null}"
+        }
+
+    /** The platform sets these at start-up: room, member and token on three tab-separated fields, "" when out. */
+    var readResume: () -> String = { "" }
+    var writeResume: (String) -> Unit = {}
+
+    /** Back into the room the app was closed in. An expired place is forgotten without a notice. */
+    suspend fun restore() {
+        if (socket != null) return
+        val saved = readResume()
+        val (roomId, memberId, token) = saved.split('\t').takeIf { it.size == 3 } ?: return
+        try {
+            enter("room:resume") {
+                put("roomId", roomId)
+                put("memberId", memberId)
+                put("resumeToken", token)
+            }
+        } catch (error: SalaException) {
+            // Entering forgets the old place; put it back unless the server itself refused it.
+            if (socket == null && error.code in setOf("OFFLINE", "TIMEOUT", "RATE_LIMIT", "INTERNAL")) writeResume(saved)
+        }
+    }
 
     fun nowMs(): Long = clock.nowMs()
 
@@ -180,14 +221,16 @@ object SalaSession {
     /** Host only; `null` stops sharing. */
     suspend fun shareStream(stream: JsonObject?) = send("stream:share") { put("stream", stream ?: JsonNull) }
 
-    suspend fun sendChat(text: String, replyToId: String? = null) = send("chat:send") {
+    /** [nonce] is kept across retries, so a message whose answer got lost is not posted twice. */
+    suspend fun sendChat(text: String, replyToId: String? = null, nonce: String? = null) = send("chat:send") {
         put("text", text)
+        if (nonce != null) put("nonce", nonce)
         if (replyToId != null) put("replyToId", replyToId)
     }
 
     /** Like [sendChat] but returns the stored message, or null if it did not go out. */
-    suspend fun sendChatMessage(text: String): SalaChatMessage? =
-        runRequest("chat:send", buildJsonObject { put("text", text) })
+    suspend fun sendChatMessage(text: String, nonce: String): SalaChatMessage? =
+        runRequest("chat:send", buildJsonObject { put("text", text); put("nonce", nonce) })
             ?.get("message")?.let { decode<SalaChatMessage>(it) }
 
     suspend fun react(messageId: String, emoji: String) = send("chat:react") {
@@ -214,6 +257,18 @@ object SalaSession {
     }
 
     suspend fun transfer(memberId: String) = send("room:transfer") { put("memberId", memberId) }
+
+    suspend fun askControl() = send("control:ask") {}
+
+    /** A guest without a matching source asks the host for theirs. */
+    suspend fun askLink() = send("link:ask") {}
+
+    fun clearLinkAsk() = _state.update { it.copy(linkAsk = null) }
+
+    /** Sends a friend request, or accepts theirs. Returns the error code, or null when it went out. */
+    suspend fun addFriend(memberId: String) = send("friend:add") { put("memberId", memberId) }
+
+    fun clearControlAsk(memberId: String) = _state.update { it.copy(controlAsks = it.controlAsks - memberId) }
 
     suspend fun rename(name: String) = send("member:rename") { put("name", name) }
 
@@ -317,8 +372,10 @@ object SalaSession {
             return
         }
         resumeJob = scope.launch {
-            repeat(3) { syncClock() }
+            clock.forgetBest()
+            syncClock()
             while (socket === active && !resume(active)) delay(2_000)
+            repeat(2) { syncClock() }
         }
     }
 
@@ -359,18 +416,36 @@ object SalaSession {
                 SalaVoice.onSignal(from, data)
             }
             "room:removed" -> finish(SalaNotice.Removed)
+            "control:asked" -> {
+                val id = payload["memberId"]?.jsonPrimitive?.content ?: return
+                val name = payload["memberName"]?.jsonPrimitive?.content ?: return
+                _state.update { it.copy(controlAsks = it.controlAsks + (id to name)) }
+                SalaAlerts.activity?.invoke("$name pide el control", _state.value.room?.inviteCode.orEmpty())
+            }
+            "link:asked" -> {
+                val name = payload["memberName"]?.jsonPrimitive?.content ?: return
+                _state.update { it.copy(linkAsk = name) }
+                SalaAlerts.activity?.invoke("$name pide tu enlace", _state.value.room?.inviteCode.orEmpty())
+            }
             "stream:shared" -> _state.update { it.copy(sharedStream = payload["stream"] as? JsonObject) }
             "chat:cleared" -> _state.update { it.copy(chat = emptyList()) }
             "chat:reaction" -> {
                 val id = payload["messageId"]?.jsonPrimitive?.content ?: return
                 val reactions = payload["reactions"]?.let { decode<Map<String, List<String>>>(it) } ?: return
+                notifyReaction(id, reactions)
+                _state.value.chat.firstOrNull { it.id == id }
+                    ?.let { addedReactions(it.reactions, reactions) }
+                    ?.forEach(_reactions::tryEmit)
                 _state.update { current ->
                     current.copy(chat = current.chat.map { if (it.id == id) it.copy(reactions = reactions) else it })
                 }
             }
             "chat:message" -> {
                 val message = payload["message"]?.let { decode<SalaChatMessage>(it) } ?: return
-                if (isOnlyEmoji(message.text)) _videoReactions.tryEmit(message.text.trim())
+                if (isOnlyEmoji(message.text)) {
+                    _videoReactions.tryEmit(message.text.trim())
+                    _reactions.tryEmit(message.text.trim())
+                }
                 val room = _state.value.room
                 if (room != null && message.memberId != _state.value.memberId) {
                     val author = room.members.firstOrNull { it.id == message.memberId }?.name.orEmpty()
@@ -410,16 +485,36 @@ object SalaSession {
         }
     }
 
+    /** Someone reacted to one of my messages. */
+    private fun notifyReaction(messageId: String, reactions: Map<String, List<String>>) {
+        val current = _state.value
+        val room = current.room ?: return
+        val message = current.chat.firstOrNull { it.id == messageId && it.memberId == current.memberId } ?: return
+        val (emoji, who) = reactions.entries.firstNotNullOfOrNull { (emoji, ids) ->
+            (ids - message.reactions[emoji].orEmpty().toSet()).firstOrNull { it != current.memberId }?.let { emoji to it }
+        } ?: return
+        val name = room.members.firstOrNull { it.id == who }?.name ?: return
+        SalaAlerts.activity?.invoke("$name reaccionó $emoji", room.inviteCode)
+    }
+
     private fun accept(ack: JsonObject) {
         resumeToken = ack["resumeToken"]?.jsonPrimitive?.content
         val memberId = ack["memberId"]?.jsonPrimitive?.content
         _state.update { it.copy(memberId = memberId) }
         ack["snapshot"]?.let { apply(it) }
+        val room = _state.value.room
+        if (room != null) writeResume("${room.roomId}\t$memberId\t$resumeToken")
     }
 
     /** Acks and broadcasts race, so an older version is ignored. */
     private fun apply(element: JsonElement) {
         val snapshot = decode<SalaSnapshot>(element) ?: return
+        val before = _state.value.room
+        if (before != null && before.roomId == snapshot.roomId && snapshot.version >= before.version) {
+            val known = before.members.map { it.id }.toSet()
+            snapshot.members.filter { it.id !in known && it.id != _state.value.memberId }
+                .forEach { SalaAlerts.activity?.invoke("${it.name} entró", snapshot.inviteCode) }
+        }
         _state.update { current ->
             val previous = current.room
             if (previous != null && (previous.roomId != snapshot.roomId || snapshot.version < previous.version)) current
@@ -442,10 +537,29 @@ object SalaSession {
         }
     }
 
+    /** The monotonic clock stops while the phone sleeps. */
+    fun resyncClock() {
+        scope.launch {
+            clock.forgetBest()
+            repeat(3) { syncClock() }
+        }
+    }
+
     private suspend fun syncClock() {
         val sentAt = clock.mark()
-        val serverMs = runRequest("clock:ping", JsonObject(emptyMap()))?.get("serverTimeMs") ?: return
+        val answer = runRequest("clock:ping", JsonObject(emptyMap())) ?: return
+        warnIfOld(answer["minClientBuild"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0)
+        val serverMs = answer["serverTimeMs"] ?: return
         serverMs.jsonPrimitive.content.toLongOrNull()?.let { clock.addSample(it, sentAt) }
+    }
+
+    private var warnedOld = false
+
+    /** The server names the oldest build it still works well with; said once per run. */
+    private suspend fun warnIfOld(minBuild: Int) {
+        if (warnedOld || minBuild <= AppVersionConfig.VERSION_CODE) return
+        warnedOld = true
+        NuvioToastController.show(getString(Res.string.sala_update_app))
     }
 
     private fun revision(): Long = _state.value.room?.playback?.revision ?: 0
@@ -515,6 +629,7 @@ object SalaSession {
 
     private fun reset() {
         resumeToken = null
+        writeResume("")
         clock.reset()
         _state.value = SalaState()
     }
@@ -522,3 +637,7 @@ object SalaSession {
     private inline fun <reified T> decode(element: JsonElement): T? =
         runCatching { SalaJson.decodeFromJsonElement<T>(element) }.getOrNull()
 }
+
+/** The emoji that someone new put on a message. */
+internal fun addedReactions(before: Map<String, List<String>>, after: Map<String, List<String>>): List<String> =
+    after.filter { (emoji, ids) -> ids.any { it !in before[emoji].orEmpty() } }.keys.toList()

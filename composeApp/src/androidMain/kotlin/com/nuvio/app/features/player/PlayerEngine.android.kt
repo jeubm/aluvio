@@ -3533,6 +3533,7 @@ private class SubtitleOffsetRenderersFactory(
             .setAudioProcessors(
                 arrayOf(
                     GainAudioProcessor(audioAmplificationDbProvider),
+                    VoiceBoostAudioProcessor { AluvioPlayback.state.value.voiceBoost },
                     NightModeAudioProcessor(nightModeProvider),
                 ),
             )

@@ -120,7 +120,7 @@
     <string name="touch_music_ui_play_a_track_to_see_its_lyrics">Toque uma faixa para ver a letra.</string>
     <string name="touch_music_ui_play_all">Tocar tudo</string>
     <string name="touch_music_ui_playing_from_device">TOCANDO DESTE DISPOSITIVO</string>
-    <string name="touch_music_ui_playing_from_nuvio">TOCANDO DO NUVIO MÚSICA</string>
+    <string name="touch_music_ui_playing_from_nuvio">TOCANDO DO ALUVIO MÚSICA</string>
     <string name="touch_music_ui_playing_from_source">TOCANDO DE %1$s</string>
     <string name="touch_music_ui_playlist">Playlist</string>
     <string name="touch_music_ui_playlist_2">PLAYLIST</string>

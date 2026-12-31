@@ -62,6 +62,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
+import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 
 internal data class SalaQueueCandidate(val media: SalaMedia, val title: String, val meta: SalaMeta)
 
@@ -119,7 +120,7 @@ internal fun salaEpisodeCandidate(show: MetaDetails, episode: MetaVideo): SalaQu
     )
     return SalaQueueCandidate(
         media = party.toSalaMedia() ?: return null,
-        title = "${show.name} · T$season E$number".take(120),
+        title = "${show.name} · ${localizedSeasonEpisodeCode(season, number)}".take(120),
         meta = party.toSalaMeta(),
     )
 }

@@ -6,11 +6,9 @@
  */
 package com.nuvio.mobilemedia.youtube
 
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 import com.music.bitchord.data.DebugLog as Log
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemStoryboard
-import com.liskovsoft.youtubeapi.formatbuilders.storyboard.YouTubeStoryParser
-import com.liskovsoft.youtubeapi.service.data.YouTubeMediaItemStoryboard
-import com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -87,12 +85,6 @@ object YouTubeStoryboards {
     }
 
     private fun fetchLegacy(videoId: String): MediaItemStoryboard? = runCatching {
-        val videoInfo = VideoInfoService.instance().getVideoInfo(videoId, null) ?: return@runCatching null
-        val spec = videoInfo.storyboardSpec ?: return@runCatching null
-        val parser = YouTubeStoryParser.from(spec)
-        parser.setSegmentDurationUs(videoInfo.segmentDurationUs)
-        parser.setStartSegmentNum(videoInfo.startSegmentNum)
-        val story = parser.extractStory() ?: return@runCatching null
-        YouTubeMediaItemStoryboard.from(story)
+        YouTubeServiceManager.instance().mediaItemService.getStoryboard(videoId)
     }.onFailure { Log.w(TAG, "legacy storyboard failed video=$videoId", it) }.getOrNull()
 }

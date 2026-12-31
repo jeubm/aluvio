@@ -52,14 +52,17 @@ internal object VideoDownloadLookup {
     private class EngineClosed : IOException("NuTube was closed")
 
     /** Blocking; call from an IO dispatcher. Clients in [refused] are skipped: their links didn't download. */
-    fun find(context: Context, videoId: String, refused: Set<String>, ensureActive: () -> Unit): VideoDownloadLinks {
+    fun find(
+        context: Context, profile: Int, videoId: String, refused: Set<String>, ensureActive: () -> Unit,
+    ): VideoDownloadLinks {
         runCatching { YouTubeContentRegion.apply(context) }
         runCatching { MediaServiceData.instance().setFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS, false) }
         // Links kept from an earlier lookup may be the ones that were just refused.
         if (refused.isNotEmpty()) runCatching { PlaybackFormats.forgetLastFormat() }
 
         // Asked for before every step: NuTube or Music can be opened or closed while a download looks for its links.
-        fun engine() = YouTubeAccountScopes.currentOrNull()?.let { scope ->
+        // Never another profile's sign-in: better to fail and be retried.
+        fun engine() = YouTubeAccountScopes.currentOrNull()?.takeIf { YouTubeAccountScopes.currentProfile() == profile }?.let { scope ->
             runCatching { YouTubeAccountScopes.engine(context, scope) }.getOrNull()
         } ?: throw EngineClosed()
 

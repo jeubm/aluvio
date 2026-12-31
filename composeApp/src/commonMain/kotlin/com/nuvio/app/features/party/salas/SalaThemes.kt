@@ -1,5 +1,7 @@
 package com.nuvio.app.features.party.salas
 
+import androidx.compose.material3.AlertDialogDefaults
+import com.nuvio.app.core.ui.nuvioPanel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -74,6 +76,8 @@ object SalaThemes {
 @Composable
 internal fun SalaThemePickerDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
+        modifier = Modifier.nuvioPanel(AlertDialogDefaults.shape, MaterialTheme.nuvio.colors.surfaceDialog),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.sala_cancel)) } },
         title = { Text(stringResource(Res.string.sala_theme)) },

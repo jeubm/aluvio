@@ -1,5 +1,12 @@
 package com.nuvio.app.features.party.salas
 
+import androidx.compose.material3.AlertDialogDefaults
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.nuvioPanel
+import com.nuvio.app.core.ui.Menu
+import org.jetbrains.compose.resources.StringResource
+import com.nuvio.app.features.player.AluvioPlayback
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -44,10 +50,18 @@ import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 /** What the bar over the video and the room below it share. */
+internal data class SalaFailedMessage(val roomId: String, val text: String, val replyId: String?, val nonce: String)
+
 internal object SalaUi {
     var tab by mutableIntStateOf(0)
+    /** The last message seen on the chat tab, for its unread count. */
+    var seenChatId by mutableStateOf<String?>(null)
+    /** A message that did not go out, kept until it is retried or dropped. */
+    var failed by mutableStateOf<SalaFailedMessage?>(null)
     /** Orientation of the player inside a room: null follows the phone, true is full screen, false upright. */
     var landscape by mutableStateOf<Boolean?>(null)
+    /** The open player shows something else than the room does. */
+    var otherMedia by mutableStateOf(false)
 
     /** A room was just created from inside the movie: offer to invite. */
     var justCreated by mutableStateOf(false)
@@ -108,7 +122,7 @@ internal fun SalaTopBar(state: SalaState, room: SalaSnapshot, onBack: (() -> Uni
             IconButton(onClick = { menu = true }) {
                 Icon(Icons.Rounded.MoreVert, stringResource(Res.string.sala_more), tint = Color.White)
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            Menu(expanded = menu, onDismissRequest = { menu = false }) {
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                     room.title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
                     Text(
@@ -126,6 +140,13 @@ internal fun SalaTopBar(state: SalaState, room: SalaSnapshot, onBack: (() -> Uni
                 item(stringResource(Res.string.sala_qr)) { showQr = true }
                 if (manages) item(stringResource(Res.string.sala_edit)) { editing = true }
                 item(stringResource(Res.string.sala_theme)) { showTheme = true }
+                val options by AluvioPlayback.state.collectAsState()
+                @Composable
+                fun toggle(label: StringResource, on: Boolean, set: (Boolean) -> Unit) =
+                    item(stringResource(label) + if (on) "  ✓" else "") { set(!on) }
+                if (state.isHost) toggle(Res.string.sala_skip_sponsors, options.roomSkipSponsors, AluvioPlayback::setRoomSkipSponsors)
+                toggle(Res.string.sala_notify_messages, options.notifyMessages, AluvioPlayback::setNotifyMessages)
+                toggle(Res.string.sala_notify_activity, options.notifyActivity, AluvioPlayback::setNotifyActivity)
                 item(stringResource(if (state.isHost) Res.string.sala_end else Res.string.sala_leave)) { leaving = true }
             }
         }
@@ -133,6 +154,8 @@ internal fun SalaTopBar(state: SalaState, room: SalaSnapshot, onBack: (() -> Uni
 
     if (showQr) {
         AlertDialog(
+            modifier = Modifier.nuvioPanel(AlertDialogDefaults.shape, MaterialTheme.nuvio.colors.surfaceDialog),
+            containerColor = Color.Transparent,
             onDismissRequest = { showQr = false },
             confirmButton = { TextButton(onClick = { showQr = false }) { Text(stringResource(Res.string.sala_cancel)) } },
             title = { Text(formatPartyCode(room.inviteCode)) },
@@ -146,6 +169,8 @@ internal fun SalaTopBar(state: SalaState, room: SalaSnapshot, onBack: (() -> Uni
     }
     if (editing) {
         AlertDialog(
+            modifier = Modifier.nuvioPanel(AlertDialogDefaults.shape, MaterialTheme.nuvio.colors.surfaceDialog),
+            containerColor = Color.Transparent,
             onDismissRequest = { editing = false },
             confirmButton = { TextButton(onClick = { editing = false }) { Text(stringResource(Res.string.sala_cancel)) } },
             title = { Text(stringResource(Res.string.sala_edit)) },

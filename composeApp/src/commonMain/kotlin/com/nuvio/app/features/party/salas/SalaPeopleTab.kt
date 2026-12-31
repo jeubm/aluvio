@@ -1,5 +1,10 @@
 package com.nuvio.app.features.party.salas
 
+import com.nuvio.app.core.ui.Menu
+import com.nuvio.app.core.ui.NuvioToastController
+import androidx.compose.runtime.collectAsState
+import com.nuvio.app.features.party.PartyRepository
+import com.nuvio.app.features.player.AluvioPlayback
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,10 +54,29 @@ internal fun ColumnScope.SalaPeopleTab(state: SalaState, room: SalaSnapshot) {
     var menuFor by remember { mutableStateOf<String?>(null) }
     var nickname by rememberSaveable { mutableStateOf("") }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val shareLink = AluvioPlayback.state.collectAsState().value.shareLink
+    val added = stringResource(Res.string.sala_friend_requested)
+    val notAdded = stringResource(Res.string.sala_friend_failed)
     val me = room.members.firstOrNull { it.id == state.memberId }
     val cohost = me?.role == "cohost"
 
     LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+        if (state.isHost) {
+            items(state.controlAsks.entries.filter { ask -> room.members.any { it.id == ask.key } }, key = { "ask-" + it.key }) { (id, name) ->
+                Column(SALA_ROW) {
+                    Text(stringResource(Res.string.sala_control_asked, name))
+                    Row {
+                        TextButton(onClick = { SalaSession.clearControlAsk(id); scope.launch { SalaSession.transfer(id) } }) {
+                            Text(stringResource(Res.string.sala_transfer))
+                        }
+                        TextButton(onClick = { SalaSession.clearControlAsk(id); scope.launch { SalaSession.setCohost(id, true) } }) {
+                            Text(stringResource(Res.string.sala_make_cohost))
+                        }
+                        TextButton(onClick = { SalaSession.clearControlAsk(id) }) { Text(stringResource(Res.string.sala_control_no)) }
+                    }
+                }
+            }
+        }
         items(room.members, key = { it.id }) { member ->
             Row(SALA_ROW, verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -88,13 +111,20 @@ internal fun ColumnScope.SalaPeopleTab(state: SalaState, room: SalaSnapshot) {
                     )
                     Text("$role · $status", style = MaterialTheme.typography.bodySmall, color = muted)
                 }
+                if (member.id == state.memberId && !state.isHost) {
+                    var asked by remember { mutableStateOf(false) }
+                    TextButton(
+                        enabled = !asked,
+                        onClick = { asked = true; scope.launch { if (SalaSession.askControl() != null) asked = false } },
+                    ) { Text(stringResource(if (asked) Res.string.sala_control_sent else Res.string.sala_control_ask)) }
+                }
                 val canRemove = member.id != state.memberId && (state.isHost || (cohost && member.role == "guest" && member.id != room.hostId))
-                if (canRemove) {
+                if (member.id != state.memberId) {
                     Box {
                         IconButton(onClick = { menuFor = member.id }) {
                             Icon(Icons.Rounded.MoreVert, stringResource(Res.string.sala_member_options))
                         }
-                        DropdownMenu(expanded = menuFor == member.id, onDismissRequest = { menuFor = null }) {
+                        Menu(expanded = menuFor == member.id, onDismissRequest = { menuFor = null }) {
                             if (state.isHost) {
                                 val isCohost = member.role == "cohost"
                                 DropdownMenuItem(
@@ -107,6 +137,15 @@ internal fun ColumnScope.SalaPeopleTab(state: SalaState, room: SalaSnapshot) {
                                 )
                             }
                             DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.sala_friend_add)) },
+                                onClick = {
+                                    menuFor = null
+                                    scope.launch {
+                                        NuvioToastController.show(if (SalaSession.addFriend(member.id) == null) added else notAdded)
+                                    }
+                                },
+                            )
+                            if (canRemove) DropdownMenuItem(
                                 text = { Text(stringResource(Res.string.sala_kick)) },
                                 onClick = { menuFor = null; kicking = member },
                             )
@@ -115,12 +154,17 @@ internal fun ColumnScope.SalaPeopleTab(state: SalaState, room: SalaSnapshot) {
                 }
             }
         }
+        item { SalaFriendList(inviteCode = room.inviteCode, modifier = SALA_ROW) }
         if (state.isHost) item {
             Setting(Res.string.sala_only_me, Res.string.sala_only_me_hint, room.controlMode == "host") {
                 scope.launch { SalaSession.setShared(!it) }
             }
             Setting(Res.string.sala_lock, Res.string.sala_lock_hint, room.locked) {
                 scope.launch { SalaSession.setLocked(it) }
+            }
+            Setting(Res.string.sala_share_default, Res.string.sala_share_default_hint, shareLink) {
+                AluvioPlayback.setShareLink(it)
+                PartyRepository.setSharing(it)
             }
             if (state.isHost) Setting(Res.string.sala_pinned, Res.string.sala_pinned_hint, room.pinned) {
                 scope.launch { SalaSession.setOption("pinned", it) }

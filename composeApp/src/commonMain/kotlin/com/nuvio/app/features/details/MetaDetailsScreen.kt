@@ -1,6 +1,8 @@
 package com.nuvio.app.features.details
 
 import com.nuvio.app.features.party.salas.LocalSalaCandidate
+import com.nuvio.app.features.party.salas.SalaActions
+import com.nuvio.app.features.party.salas.salaActionLabel
 import com.nuvio.app.features.party.salas.salaCandidate
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.Crossfade
@@ -28,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -42,6 +45,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAddCheckCircle
 import androidx.compose.material.icons.filled.Refresh
@@ -472,11 +476,7 @@ fun MetaDetailsScreen(
         }
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .nuvioAmbientBackground(),
-    ) {
+    Box(modifier = modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -1075,12 +1075,20 @@ fun MetaDetailsScreen(
                 val heroScrollOffset = remember(detailScrollOffsetPx) {
                     { detailScrollOffsetPx().toInt() }
                 }
-                val isHeroCollapsed = remember(listState, heroHeightPx, safeAreaTopPx) {
+                // As soon as the hero ends under the header, or content slides below the back button.
+                val headerHeightPx = with(LocalDensity.current) { 56.dp.toPx() }
+                val isHeroCollapsed = remember(listState, heroHeightPx, safeAreaTopPx, headerHeightPx) {
                     derivedStateOf {
                         val measuredHeroHeightPx = heroHeightPx.intValue
-                        val thresholdPx = (measuredHeroHeightPx - safeAreaTopPx).coerceAtLeast(0f)
+                        val thresholdPx = (measuredHeroHeightPx - safeAreaTopPx - headerHeightPx).coerceAtLeast(0f)
                         listState.firstVisibleItemIndex > 0 ||
                             (measuredHeroHeightPx > 0 && detailScrollOffsetPx() > thresholdPx)
+                    }
+                }
+                // The hero logo and genres reach the status bar before the header appears.
+                val statusScrim = remember(listState, heroHeightPx) {
+                    derivedStateOf {
+                        heroHeightPx.intValue > 0 && detailScrollOffsetPx() > heroHeightPx.intValue / 2
                     }
                 }
                 val heroTrailerSourceUrl = heroTrailerPlaybackSource
@@ -1462,6 +1470,7 @@ fun MetaDetailsScreen(
                             meta = meta,
                             isSaved = isSaved,
                             isHeroCollapsed = isHeroCollapsed,
+                            statusScrim = statusScrim,
                             backgroundColor = dominantBackdropColor.takeIf { dominantColorEnabled },
                             headerBackground = if (cinematicBackground) {
                                 {
@@ -1522,6 +1531,10 @@ fun MetaDetailsScreen(
                                 )
                             }
                             val selectedEpisodeRewatches = rememberRewatchedEpisodes(meta.id)
+                            val episodeCandidate = salaCandidate(
+                                meta.type, meta.id, meta.name, selectedEpisode.season, selectedEpisode.episode,
+                                meta.poster, meta.background, meta.logo,
+                            )
                             EpisodeWatchedActionSheet(
                                 episode = selectedEpisode,
                                 seasonLabel = selectedEpisode.season?.let {
@@ -1562,6 +1575,8 @@ fun MetaDetailsScreen(
                                 hasActiveRewatch = selectedEpisodeRewatches.isNotEmpty(),
                                 onMarkRewatched = { EpisodeRewatchActions.markRewatched(meta, selectedEpisode) },
                                 onUnmarkRewatched = { EpisodeRewatchActions.unmarkRewatched(meta, selectedEpisode) },
+                                groupLabel = episodeCandidate?.let { salaActionLabel(it) },
+                                onWatchTogether = { episodeCandidate?.let { SalaActions.addFromDetail(it) } },
                             )
                         }
 
@@ -1824,6 +1839,11 @@ fun MetaDetailsScreen(
             }
             val zoomEpisodeRewatches = rememberRewatchedEpisodes(meta.id)
             val isSelectedEpisodeRewatched = zoomEpisodeRewatches.isRewatched(selectedEpisode)
+            val episodeCandidate = salaCandidate(
+                meta.type, meta.id, meta.name, selectedEpisode.season, selectedEpisode.episode,
+                meta.poster, meta.background, meta.logo,
+            )
+            val groupLabel = episodeCandidate?.let { salaActionLabel(it) }
             NuvioPosterZoomActionOverlay(
                 imageUrl = zoomAnchor.imageUrl ?: selectedEpisode.thumbnail ?: meta.background ?: meta.poster,
                 title = selectedEpisode.title,
@@ -1833,6 +1853,15 @@ fun MetaDetailsScreen(
                 depthSurface = NuvioCardDepthSurface.EpisodeCards,
                 anchor = zoomAnchor,
                 actions = buildList {
+                    if (episodeCandidate != null && groupLabel != null) {
+                        add(
+                            PosterZoomOverlayAction(
+                                icon = Icons.Default.Groups,
+                                label = groupLabel,
+                                onSelected = { SalaActions.addFromDetail(episodeCandidate) },
+                            ),
+                        )
+                    }
                     if (isSelectedEpisodeWatched && zoomEpisodeRewatches.isNotEmpty()) {
                         add(
                             PosterZoomOverlayAction(
@@ -1996,6 +2025,7 @@ private fun DetailHeaderOverlay(
     meta: MetaDetails,
     isSaved: Boolean,
     isHeroCollapsed: State<Boolean>,
+    statusScrim: State<Boolean>,
     backgroundColor: Color?,
     headerBackground: (@Composable () -> Unit)?,
     onBack: () -> Unit,
@@ -2010,6 +2040,14 @@ private fun DetailHeaderOverlay(
         ),
         label = "detail_floating_header_progress",
     )
+
+    if (statusScrim.value) {
+        Box(
+            Modifier.zIndex(1f).fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background((backgroundColor ?: MaterialTheme.colorScheme.background).copy(alpha = 0.92f)),
+        )
+    }
 
     if (headerProgress <= 0.05f) {
         NuvioBackButton(

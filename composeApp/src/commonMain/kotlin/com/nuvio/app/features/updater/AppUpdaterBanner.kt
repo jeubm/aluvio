@@ -182,7 +182,8 @@ private fun AppUpdateBanner(
     val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val isWhiteTheme = MaterialTheme.appTheme == AppTheme.WHITE
     val progressBrush = MaterialTheme.themePalette.accentBrush()
-    val progressAlpha = if (isWhiteTheme) 0.18f else 1f
+    // Faint enough for the light text to read on top, filled or not.
+    val progressAlpha = if (isWhiteTheme) 0.18f else 0.3f
     val dividerColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
     val debugTestComplete = state.isDebugTest && !state.isDownloading && !state.isUpdateAvailable
     val subtitle = when {
@@ -253,8 +254,7 @@ private fun AppUpdateBanner(
                     style = MaterialTheme.typography.bodySmall,
                     color = when {
                         state.errorMessage != null -> MaterialTheme.colorScheme.error
-                        state.isDownloading && isWhiteTheme -> MaterialTheme.colorScheme.onSurface
-                        state.isDownloading -> MaterialTheme.colorScheme.onPrimary
+                        state.isDownloading -> MaterialTheme.colorScheme.onSurface
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
                     maxLines = 2,

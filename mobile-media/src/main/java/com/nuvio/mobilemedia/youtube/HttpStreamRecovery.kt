@@ -123,7 +123,8 @@ internal fun HttpStreamRecovery.recoverVideo(
     onPrepared: () -> Unit,
     failed: () -> Unit
 ) = attempt(
-    scope, error, player.currentPosition, !video.isLive && player.playWhenReady,
+    // Also while paused: replacing the stream leaves it paused.
+    scope, error, player.currentPosition, !video.isLive,
     refresh = { feed.refreshPlayback(video)?.takeUnless { it.isLive } },
     current = current,
     resume = { fresh, position ->

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_download">Descargar</string>
+    <string name="media_save">Guardar</string>
+    <string name="media_watch_later">Ver más tarde</string>
+    <string name="media_view_channel">Ver canal</string>
+    <string name="media_subscribe">Suscribirse</string>
+    <string name="media_unsubscribe">Cancelar suscripción</string>
+    <string name="media_hide_channel">Ocultar canal</string>
+    <string name="media_pin_playlist">Fijar lista</string>
+    <string name="media_unpin">Dejar de fijar</string>
+    <string name="media_delete_playlist">Eliminar lista</string>
+    <string name="media_confirm_delete">Confirmar</string>
+    <string name="media_not_interested">No me interesa</string>
+</resources>

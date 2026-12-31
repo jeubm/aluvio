@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
@@ -59,23 +61,54 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
     private var servers: List<PeerConnection.IceServer> = emptyList()
     private var send: (String, String) -> Unit = { _, _ -> }
     private var previousMode = AudioManager.MODE_NORMAL
+    private var previousSpeaker = false
+    private var credentials: List<SalaIceServer> = emptyList()
     private val audio get() = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     @Suppress("DEPRECATION")
+    private var speakingListener: (Set<String>) -> Unit = {}
+    private val loud = mutableSetOf<String>()
+
+    /** Publishes what the last round heard and asks each link for its audio levels again. */
+    private val listen = object : Runnable {
+        override fun run() {
+            speakingListener(loud.toSet())
+            loud.clear()
+            peers.forEach { (id, link) ->
+                link.connection.getStats { report ->
+                    report.statsMap.values.forEach { stats ->
+                        val who = when (stats.type) {
+                            "inbound-rtp" -> id
+                            "media-source" -> ""
+                            else -> return@forEach
+                        }
+                        val level = stats.members["audioLevel"] as? Double ?: return@forEach
+                        if (level > SPEAKING_LEVEL) main.post { loud.add(who) }
+                    }
+                }
+            }
+            main.postDelayed(this, SPEAKING_EVERY_MS)
+        }
+    }
+
+    override fun onSpeaking(listener: (Set<String>) -> Unit) {
+        speakingListener = listener
+    }
+
     override fun start(iceServers: List<SalaIceServer>, send: (to: String, data: String) -> Unit) {
         stop()
+        // After stop(), which cancels it.
+        main.postDelayed(listen, SPEAKING_EVERY_MS)
         this.send = send
-        servers = iceServers.map { server ->
-            PeerConnection.IceServer.builder(server.url)
-                .setUsername(server.username.orEmpty())
-                .setPassword(server.credential.orEmpty())
-                .createIceServer()
-        }
+        servers = iceServers.toRtc()
+        credentials = iceServers
         PeerConnectionFactory.initialize(
             PeerConnectionFactory.InitializationOptions.builder(context).createInitializationOptions(),
         )
         val device = JavaAudioDeviceModule.builder(context).createAudioDeviceModule()
-        factory = PeerConnectionFactory.builder().setAudioDeviceModule(device).createPeerConnectionFactory().also {
+        // WebRTC ties itself to the Wi-Fi under a VPN, which Android forbids, so nothing would get out.
+        val options = PeerConnectionFactory.Options().apply { disableNetworkMonitor = context.onVpn() }
+        factory = PeerConnectionFactory.builder().setOptions(options).setAudioDeviceModule(device).createPeerConnectionFactory().also {
             source = it.createAudioSource(MediaConstraints())
             microphone = it.createAudioTrack("voice", source)
         }
@@ -83,7 +116,36 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
         // Echo cancellation needs the communication mode; the speaker keeps the film audible.
         previousMode = audio.mode
         audio.mode = AudioManager.MODE_IN_COMMUNICATION
+        previousSpeaker = audio.isSpeakerphoneOn
         audio.isSpeakerphoneOn = true
+        SalaVoiceService.start(context)
+    }
+
+    override fun update(iceServers: List<SalaIceServer>) {
+        if (factory == null || iceServers.isEmpty() || iceServers == credentials) return
+        credentials = iceServers
+        servers = iceServers.toRtc()
+        // A relay already in use keeps its old credential until the link is restarted.
+        peers.forEach { (id, link) ->
+            link.connection.setConfiguration(configuration())
+            if (link.offerer) call(id, link, restart = true)
+        }
+    }
+
+    private fun Context.onVpn(): Boolean {
+        val networks = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        return networks.getNetworkCapabilities(networks.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+    }
+
+    private fun List<SalaIceServer>.toRtc() = map { server ->
+        PeerConnection.IceServer.builder(server.url)
+            .setUsername(server.username.orEmpty())
+            .setPassword(server.credential.orEmpty())
+            .createIceServer()
+    }
+
+    private fun configuration() = PeerConnection.RTCConfiguration(servers).apply {
+        sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
     }
 
     override fun offer(peer: String) {
@@ -136,12 +198,9 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
 
     private fun connect(peer: String): Peer? {
         val factory = factory ?: return null
-        val configuration = PeerConnection.RTCConfiguration(servers).apply {
-            sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
-        }
         var link: Peer? = null
         val connection = factory.createPeerConnection(
-            configuration,
+            configuration(),
             object : PeerConnection.Observer {
                 override fun onIceCandidate(candidate: IceCandidate) = onMain(peer, link) {
                     send(
@@ -162,6 +221,8 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
                 // The network changed or the relay dropped: the caller renegotiates, a few times at most.
                 override fun onIceConnectionChange(state: PeerConnection.IceConnectionState) = onMain(peer, link) {
                     val current = link ?: return@onMain
+                    // The limit is per outage, not per call: a long call survives many network changes.
+                    if (state == PeerConnection.IceConnectionState.CONNECTED) current.restarts = 0
                     if (state == PeerConnection.IceConnectionState.FAILED && current.offerer && current.restarts < 3) {
                         current.restarts++
                         current.described = false
@@ -213,6 +274,8 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
 
     @Suppress("DEPRECATION")
     override fun stop() {
+        main.removeCallbacks(listen)
+        loud.clear()
         if (factory == null) return
         retain(emptySet())
         volumes.clear()
@@ -222,11 +285,15 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
         microphone = null
         source = null
         factory = null
-        audio.isSpeakerphoneOn = false
+        audio.isSpeakerphoneOn = previousSpeaker
         audio.mode = previousMode
+        SalaVoiceService.stop(context)
     }
 
     private companion object {
+        // shortcut: one fixed threshold; tune it if quiet voices do not light up on real phones.
+        const val SPEAKING_LEVEL = 0.02
+        const val SPEAKING_EVERY_MS = 300L
         /** WebRTC volume goes 0..10; the slider's top is a small boost over normal. */
         const val MAX_GAIN = 1.5
     }

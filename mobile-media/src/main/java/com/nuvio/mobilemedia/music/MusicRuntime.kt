@@ -77,6 +77,7 @@ internal class MusicRuntime(val profile: Int, val account: AccountScope) {
         app.stopService(Intent(app, MusicDownloadService::class.java))
         musicPlayer.release()
         musicDownloads.close()
+        musicLosslessOutput.release()
         WebDavAuth.update(null, null)
         Innertube.cookie = null
         LikeState.clear()

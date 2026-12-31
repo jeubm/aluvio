@@ -106,6 +106,10 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
 
     private fun resolveYouTube(videoId: String, refresh: Boolean): ResolvedMusicStream {
         val context = appContext ?: error("MusicStreamResolver.init() has not been called")
+        return YouTubeAccountScopes.asMusic(context, library.account) { resolveWithMusic(context, videoId, refresh) }
+    }
+
+    private fun resolveWithMusic(context: Context, videoId: String, refresh: Boolean): ResolvedMusicStream {
         // Music has its own YouTube sign-in. Make the engine hold Music's profiles before asking
         // for the stream; otherwise it resolves with whichever profile NuTube used last.
         val manager = YouTubeAccountScopes.engine(context, library.account)
@@ -175,6 +179,10 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
             return SongFileSource(stream.url, 0L, ext, "")
         }
         val context = appContext ?: error("MusicStreamResolver.init() has not been called")
+        return YouTubeAccountScopes.asMusic(context, library.account) { downloadWithMusic(context, videoId, maxKbps, refused) }
+    }
+
+    private fun downloadWithMusic(context: Context, videoId: String, maxKbps: Int, refused: Set<String>): SongFileSource {
         val manager = YouTubeAccountScopes.engine(context, library.account)
         runCatching { manager.resetPlaybackClient() }
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()

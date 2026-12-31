@@ -1,5 +1,8 @@
 package com.nuvio.app.features.media
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import dev.chrisbanes.haze.HazeState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.Composable
@@ -11,6 +14,9 @@ internal val LocalNavBarHazeState = staticCompositionLocalOf<HazeState?> { null 
 
 internal object MediaPages {
     var content: (@Composable (video: Boolean, profile: Int) -> Unit)? = null
+
+    /** Read by floating buttons, so they don't cover the bar. */
+    var musicBarShown by mutableStateOf(false)
 
     /** Music controls shown above the menu bar. Returns true while they are on screen. */
     var musicBar: (@Composable (profile: Int, modifier: Modifier, openMusic: () -> Unit) -> Boolean)? = null

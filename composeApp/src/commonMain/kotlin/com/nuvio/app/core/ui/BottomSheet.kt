@@ -72,7 +72,7 @@ fun NuvioModalBottomSheet(
                     modifier = modifier
                         .padding(NuvioTokens.Space.s10)
                         .clip(SheetShape)
-                        .background(containerColor)
+                        .nuvioPanelBackground(containerColor)
                         .border(tokens.borders.thin, SurfaceEdge, SheetShape),
                 ) {
                     if (showDragHandle) {

@@ -2,6 +2,7 @@ package com.nuvio.app.core.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.Typography
@@ -247,7 +248,10 @@ fun NuvioTheme(
             colorScheme = colorScheme,
             typography = NuvioTypography,
         ) {
-            SkeletonAnimationProvider(content = content)
+            // Without this, text outside a Surface is drawn black on our dark backgrounds.
+            CompositionLocalProvider(LocalContentColor provides colorScheme.onBackground) {
+                SkeletonAnimationProvider(content = content)
+            }
         }
     }
 }

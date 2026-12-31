@@ -500,6 +500,7 @@ kotlin {
 
             dependencies {
                 implementation(libs.zxing.core)
+                implementation(libs.firebase.messaging)
                 implementation(libs.webrtc)
                 implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
                 implementation(libs.compose.uiToolingPreview)

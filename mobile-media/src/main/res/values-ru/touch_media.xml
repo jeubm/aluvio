@@ -120,7 +120,7 @@
     <string name="touch_music_ui_play_a_track_to_see_its_lyrics">Включите трек, чтобы увидеть текст.</string>
     <string name="touch_music_ui_play_all">Воспроизвести всё</string>
     <string name="touch_music_ui_playing_from_device">ИГРАЕТ С ЭТОГО УСТРОЙСТВА</string>
-    <string name="touch_music_ui_playing_from_nuvio">ИГРАЕТ ИЗ NUVIO МУЗЫКА</string>
+    <string name="touch_music_ui_playing_from_nuvio">ИГРАЕТ ИЗ ALUVIO МУЗЫКА</string>
     <string name="touch_music_ui_playing_from_source">ИГРАЕТ ИЗ %1$s</string>
     <string name="touch_music_ui_playlist">Плейлист</string>
     <string name="touch_music_ui_playlist_2">ПЛЕЙЛИСТ</string>

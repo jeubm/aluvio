@@ -7,6 +7,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.appPanel
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -265,21 +266,6 @@ internal fun MusicLocalScreen(
         item(key = "phone-music") {
             SourceRow(Icons.Default.Smartphone, stringResource(R.string.music_local_phone_music), stringResource(R.string.music_local_phone_sub)) { phone = true }
         }
-        if (ui.personalAvailable) item(key = "phone-navidrome") {
-            SourceRow(Icons.Default.Dns, "Navidrome", stringResource(R.string.music_local_navidrome_sub)) {
-                MobileMedia.localStart = "navidrome"; ui.personal = "navidrome"
-            }
-        }
-        if (ui.personalAvailable) item(key = "phone-webdav") {
-            SourceRow(Icons.Default.Folder, "WebDAV", stringResource(R.string.music_local_webdav_sub)) {
-                MobileMedia.localStart = "webdav"; ui.personal = "webdav"
-            }
-        }
-        if (ui.personalAvailable) item(key = "phone-queues") {
-            SourceRow(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.music_local_queues), stringResource(R.string.music_local_queues_sub)) {
-                MobileMedia.localStart = "queues"; ui.personal = "queues"
-            }
-        }
     }
 
     if (options) LocalSheet(onDismiss = { options = false }) {
@@ -319,7 +305,7 @@ internal fun MusicLocalScreen(
     confirmRemove?.let { album ->
         val shared = folders.filterNot { it.id == album.folder?.id }.flatMapTo(hashSetOf()) { it.ids }
         val remove = album.songs.filterNot { it.videoId in shared }
-        AlertDialog(
+        AlertDialog(modifier = Modifier.appPanel(), containerColor = androidx.compose.ui.graphics.Color.Transparent,
             onDismissRequest = { confirmRemove = null },
             title = { Text(stringResource(R.string.music_dl_remove_q, album.name)) },
             text = { Text(stringResource(
@@ -334,7 +320,7 @@ internal fun MusicLocalScreen(
             dismissButton = { TextButton({ confirmRemove = null }) { Text(stringResource(R.string.touch_action_cancel)) } },
         )
     }
-    if (confirmAll) AlertDialog(
+    if (confirmAll) AlertDialog(modifier = Modifier.appPanel(), containerColor = androidx.compose.ui.graphics.Color.Transparent,
         onDismissRequest = { confirmAll = false },
         title = { Text(stringResource(R.string.music_dl_remove_all_q)) },
         text = { Text(stringResource(R.string.music_dl_remove_all_body)) },
@@ -588,10 +574,15 @@ internal fun LocalSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MusicPalette.surface,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentColor = MusicPalette.text,
+        dragHandle = null,
     ) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp), content = content)
+        Column(Modifier.fillMaxWidth().appPanel(androidx.compose.material3.BottomSheetDefaults.ExpandedShape)
+            .navigationBarsPadding().padding(bottom = 12.dp)) {
+            androidx.compose.material3.BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
+            content()
+        }
     }
 }
 

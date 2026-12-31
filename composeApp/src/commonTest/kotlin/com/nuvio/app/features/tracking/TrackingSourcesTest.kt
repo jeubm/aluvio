@@ -42,4 +42,11 @@ class TrackingSourcesTest {
         assertNull(WatchProgressSource.NUVIO_SYNC.providerId)
         assertNull(LibrarySourceMode.LOCAL.providerId)
     }
+
+    @Test
+    fun onlySimklConnectedReplacesTheDefaultButNotAChosenNuvioSync() {
+        val onlySimkl = { id: TrackingProviderId -> id == TrackingProviderId.SIMKL }
+        assertEquals(WatchProgressSource.SIMKL, effectiveWatchProgressSource(WatchProgressSource.TRAKT, onlySimkl))
+        assertEquals(WatchProgressSource.NUVIO_SYNC, effectiveWatchProgressSource(WatchProgressSource.NUVIO_SYNC, onlySimkl))
+    }
 }

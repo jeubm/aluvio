@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import androidx.compose.runtime.DisposableEffect
 import com.nuvio.app.features.media.LocalNavBarHazeState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -211,6 +212,10 @@ internal fun MainTabsDestination(
                         ) { onTabSelected(AppScreenTab.Music) }
                         // Inside this scope: it's the one that recomposes when the bar hides.
                         SideEffect { musicBarShown = shown }
+                        DisposableEffect(shown) {
+                            MediaPages.musicBarShown = shown
+                            onDispose { MediaPages.musicBarShown = false }
+                        }
                     }
                 }
 

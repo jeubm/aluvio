@@ -613,7 +613,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             result.fold(
                 onSuccess = { songs ->
                     if (songs.isEmpty()) {
-                        _state.update { it.copy(error = appContext?.getString(R.string.music_player_no_radio) ?: "No radio tracks were found.") }
+                        _state.update { it.copy(isBuffering = false, error = appContext?.getString(R.string.music_player_no_radio) ?: "No radio tracks were found.") }
                     } else {
                         radioJob = null
                         playQueue(songs, 0)
@@ -621,7 +621,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                 },
                 onFailure = { error ->
                     _state.update {
-                        it.copy(error = error.message ?: appContext?.getString(R.string.music_player_radio_failed) ?: "Couldn't start the radio.")
+                        it.copy(isBuffering = false, error = error.message ?: appContext?.getString(R.string.music_player_radio_failed) ?: "Couldn't start the radio.")
                     }
                 }
             )
@@ -739,7 +739,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         prefetchJob?.cancel()
         // Stop the previous track straight away; otherwise it keeps playing while the new
         // stream is looked up, which reads as the wrong song being selected.
-        runCatching { p.stop() }
+        // Emptied too, so Play during or after a failed lookup looks this song up instead of resuming the last one.
+        runCatching { p.stop(); p.clearMediaItems() }
         resolutionJob = scope.launch {
             _state.update {
                 it.copy(

@@ -120,7 +120,7 @@
     <string name="touch_music_ui_play_a_track_to_see_its_lyrics">Şarkı sözlerini görmek için bir parça çal.</string>
     <string name="touch_music_ui_play_all">Tümünü çal</string>
     <string name="touch_music_ui_playing_from_device">BU CİHAZDAN ÇALIYOR</string>
-    <string name="touch_music_ui_playing_from_nuvio">NUVIO MÜZİK\'TEN ÇALIYOR</string>
+    <string name="touch_music_ui_playing_from_nuvio">ALUVIO MÜZİK\'TEN ÇALIYOR</string>
     <string name="touch_music_ui_playing_from_source">%1$s KAYNAĞINDAN ÇALIYOR</string>
     <string name="touch_music_ui_playlist">Çalma listesi</string>
     <string name="touch_music_ui_playlist_2">ÇALMA LİSTESİ</string>

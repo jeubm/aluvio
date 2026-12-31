@@ -641,6 +641,11 @@ class YouTubeViewModel(
             val next = runInterruptible(Dispatchers.IO) {
                 runCatching { content.continueGroupObserve(group).blockingFirst() }.getOrNull()
             }
+            // The tab changed while this page was on its way.
+            if (currentGroup !== group) {
+                _state.update { it.copy(loadingMore = false) }
+                return@launch
+            }
             val more = next?.let { toItems(it, gridShorts) }.orEmpty()
             currentGroup = next ?: group
             _state.update {
@@ -717,7 +722,7 @@ class YouTubeViewModel(
                             ensureActive()
                             lastError = e
                             if (got) break // what's already shown stays
-                            if (attempt == 0) runCatching { service.refreshCacheIfNeeded() }
+                            if (attempt == 0) runCatching { service.warmUpCacheIfNeeded() }
                             if (attempt < 2) Thread.sleep(1500L * (attempt + 1))
                         }
                     }
@@ -745,7 +750,7 @@ class YouTubeViewModel(
             } catch (e: Throwable) {
                 if (e is InterruptedException || Thread.currentThread().isInterrupted) throw e
                 last = e
-                if (attempt == 0) runCatching { service.refreshCacheIfNeeded() }
+                if (attempt == 0) runCatching { service.warmUpCacheIfNeeded() }
                 if (attempt < 2) Thread.sleep(1500L * (attempt + 1))
             }
         }
@@ -1696,6 +1701,8 @@ class YouTubeViewModel(
         queueUsedShortsFeed = false
         played.clear()
         prefetchJob?.cancel()
+        // Lookups share one YouTube client, and two at once switch it under each other.
+        inflight.forEach { (other, request) -> if (other != id) request.cancel() }
         _resolving.value = id
         viewModelScope.launch {
             try {

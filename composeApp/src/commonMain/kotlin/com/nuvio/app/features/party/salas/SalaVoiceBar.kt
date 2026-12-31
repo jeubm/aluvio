@@ -1,5 +1,6 @@
 package com.nuvio.app.features.party.salas
 
+import com.nuvio.app.core.ui.Menu
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -114,7 +114,7 @@ internal fun SalaVoiceBar(room: SalaSnapshot, myId: String?) {
                         label = { Text(member.name) },
                         leadingIcon = { Icon(if (member.muted) Icons.Rounded.MicOff else Icons.Rounded.Mic, null) },
                     )
-                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    Menu(expanded = open, onDismissRequest = { open = false }) {
                         Slider(volume, { SalaVoice.setVolume(member.id, it) }, Modifier.width(200.dp).padding(horizontal = 16.dp))
                         TextButton(onClick = { SalaVoice.setVolume(member.id, if (volume == 0f) 1f else 0f) }) {
                             Text(stringResource(if (volume == 0f) Res.string.sala_voice_unmute else Res.string.sala_voice_mute))
@@ -126,11 +126,11 @@ internal fun SalaVoiceBar(room: SalaSnapshot, myId: String?) {
     }
 }
 
-/** Mute and hang up from anywhere while a call is on and the room screen is not. */
+/** Mute and hang up while a call is on and neither the room screen nor its button is showing. */
 @Composable
 internal fun SalaCallPill(modifier: Modifier = Modifier) {
     val voice by SalaVoice.state.collectAsStateWithLifecycle()
-    if (!voice.joined) return
+    if (!voice.joined || salaBubbleShowing) return
     Surface(modifier.padding(8.dp), shape = MaterialTheme.shapes.extraLarge, tonalElevation = 6.dp, shadowElevation = 4.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { SalaVoice.setMuted(!voice.muted) }) {

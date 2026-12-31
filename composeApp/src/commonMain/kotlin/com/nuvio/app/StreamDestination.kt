@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.party.PartyMissingSource
 import com.nuvio.app.features.debrid.DirectDebridPlayableResult
 import com.nuvio.app.features.debrid.DirectDebridPlaybackResolver
 import com.nuvio.app.features.debrid.toastMessage
@@ -987,7 +988,19 @@ internal fun StreamDestination(
             ?.let { SharedStream(label = sharedLabel, stream = it.toStreamItem()) }
     }
 
+    val sources by StreamsRepository.uiState.collectAsStateWithLifecycle()
+    val missingSource = party != null && !isHost && party.media.key == contentKey && sharedStream == null &&
+        !sources.isAnyLoading && (sources.groups.isNotEmpty() || sources.emptyStateReason != null) &&
+        sources.allStreams.let { all -> all.isEmpty() || (partySource != null && all.none { partySource.matches(it) }) }
+
     Box(modifier = Modifier.fillMaxSize()) {
+        PartyMissingSource(
+            contentKey = contentKey,
+            title = launch.title,
+            host = party?.member(party.hostMemberId)?.displayName.orEmpty(),
+            visible = missingSource,
+            onChatOnly = onBack,
+        )
         CompositionLocalProvider(
             LocalStreamHighlight provides streamHighlight,
             LocalSharedStream provides sharedStream,

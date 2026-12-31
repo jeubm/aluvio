@@ -374,7 +374,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
      */
     fun downloadedMediaItem(song: Song): MediaItem? {
         // A song saved as a file plays from it (works with no internet).
-        songFiles.finished(song.videoId)?.uri?.let { uri ->
+        songFiles.playable(song.videoId)?.uri?.let { uri ->
             return MediaItem.Builder()
                 .setUri(uri)
                 .setMediaId(song.videoId)

@@ -335,7 +335,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                     remaining = autoplayRemaining(player.duration, player.currentPosition)
                     if (remaining > 0L) feed.prepareNext(video.videoId)
                 } else remaining = 0L
-                sponsor?.onPosition(player.currentPosition) { player.seekTo(it) }
+                if (GroupWatch.mayAutoSkip(video.videoId)) sponsor?.onPosition(player.currentPosition) { player.seekTo(it) }
                 if (++tick % 25 == 0) record()
             }
         }
@@ -398,7 +398,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     }
     fun openPanel(start: String) { panelStart = start; showPanel = true }
 
-    // Double-tap the left or right side of the video to go back or forward 10 seconds, like YouTube.
+    // Double-tap the left or right side of the video to skip back or forward, like YouTube.
     var skipped by remember { mutableIntStateOf(0) }
     var skipTap by remember { mutableIntStateOf(0) }
     LaunchedEffect(skipTap) {
@@ -408,7 +408,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     }
     fun skip(forward: Boolean) {
         if (!player.isCurrentMediaItemSeekable) return
-        val step = if (forward) 10_000L else -10_000L
+        val step = PlaybackPrefs.seekSeconds(context) * if (forward) 1_000L else -1_000L
         val end = player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
         player.seekTo((player.currentPosition + step).coerceIn(0L, end))
         val seconds = (step / 1000).toInt()
@@ -525,7 +525,8 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                         Row(Modifier.zIndex(1f).offset(y = if (video.isLive) 0.dp else SeekRowDrop).fillMaxWidth().padding(start = 12.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             if (video.isLive) LiveBadge()
-                            else Text("${seekTime(scrubMs ?: position)} / ${seekTime(duration)}", color = Color.White,
+                            else Text("${seekTime(scrubMs ?: position)} / ${seekTime(duration)}" +
+                                PlaybackPrefs.endsAtSuffix(context, scrubMs ?: position, duration, player.playbackParameters.speed), color = Color.White,
                                 fontSize = 12.sp, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.weight(1f))
                             OverlayButton(if (full) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
@@ -734,6 +735,12 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                     }
                     val title = info?.title ?: video.title
                     val author = info?.author.orEmpty()
+                    val group = GroupWatch.share
+                    val roomLabel = groupLabel(video.videoId)
+                    if (group != null && roomLabel != null) ActionPill(Icons.Filled.Groups, roomLabel) {
+                        group(video.videoId, title, "https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg", false,
+                            if (video.isLive) null else player.currentPosition)
+                    }
                     val shareLabel = stringResource(R.string.touch_music_ui_share)
                     ActionPill(Icons.Outlined.Share, shareLabel) {
                         sharePlainText(context, shareLabel, "$title\nhttps://youtu.be/${video.videoId}")

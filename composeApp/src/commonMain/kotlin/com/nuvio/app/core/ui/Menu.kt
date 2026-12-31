@@ -43,10 +43,10 @@ fun Menu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier.widthIn(min = MenuMinWidth),
+        modifier = modifier.widthIn(min = MenuMinWidth).nuvioPanelBackground(tokens.colors.surfacePopover),
         offset = offset,
         shape = MenuShape,
-        containerColor = tokens.colors.surfacePopover,
+        containerColor = Color.Transparent,
         tonalElevation = tokens.elevation.flat,
         shadowElevation = tokens.elevation.overlay,
         border = BorderStroke(tokens.borders.thin, SurfaceEdge),

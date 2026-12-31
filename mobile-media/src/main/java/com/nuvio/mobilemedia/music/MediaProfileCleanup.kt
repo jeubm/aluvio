@@ -31,6 +31,23 @@ internal class MediaProfileCleanup(private val app: Context) : ProfileScopedCred
         ids.forEach(::removeLocal)
     }
 
+    /**
+     * The person signed out: their sign-ins and personal lists go. Downloaded files and the list that
+     * finds them stay, as video downloads do.
+     */
+    fun forgetAccount() {
+        credentials().forEach { it.clear() }
+        File(app.applicationInfo.dataDir, "shared_prefs").list().orEmpty()
+            .map { it.removeSuffix(".xml") }
+            .filter { accountStore.matches(it) }
+            .forEach { app.deleteSharedPreferences(it) }
+        for (base in listOf("music_curation.json_p", "music_feed_cache.json_p", "music_account_library.json_p")) {
+            app.filesDir.listFiles().orEmpty().filter { it.name.startsWith(base) }.forEach { it.delete() }
+        }
+    }
+
+    private val accountStore by lazy { Regex("""youtube_(settings|progress)_.+|nuvio_music_(?!settings)[a-z_]+(_p\d+)?""") }
+
     private fun removeLocal(id: Int) {
         MusicRuntime.current?.takeIf { it.profile == id }?.removeData()
         File(app.applicationInfo.dataDir, "shared_prefs").list().orEmpty().forEach { file ->

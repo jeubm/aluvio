@@ -1,5 +1,6 @@
 package com.nuvio.app.features.party
 
+import com.nuvio.app.features.player.AluvioPlayback
 import co.touchlab.kermit.Logger
 import com.nuvio.app.features.party.salas.NO_PARTY_MEDIA
 import com.nuvio.app.features.party.salas.SalaException
@@ -69,6 +70,7 @@ object PartyRepository {
     private var pending: PartyPlayback? = null
     private var sharing = false
     private var sentStream: PartyStream? = null
+    private var shareOnceKey: String? = null
     private var localStatus: LocalStatus? = null
     private var publishedDuration: Pair<String, Long>? = null
     private var statusJob: Job? = null
@@ -151,8 +153,25 @@ object PartyRepository {
         }
     }
 
+    /** A guest asked for the link: share it for what is playing now, not for what comes after. */
+    fun shareCurrentOnce() {
+        val party = _state.value.party ?: return
+        if (sharing) {
+            sendStream()
+            return
+        }
+        shareOnceKey = party.media.key
+        setSharing(true)
+    }
+
     fun shareStream(stream: PartyStream?) {
         if (_state.value.party?.isHost != true || !sharing || stream == sentStream) return
+        // "Once" means the link that was asked for, not whatever the host switches to next.
+        if (shareOnceKey != null && sentStream != null && stream?.url != sentStream?.url) {
+            shareOnceKey = null
+            setSharing(false)
+            return
+        }
         sentStream = stream
         sendStream()
     }
@@ -327,7 +346,9 @@ object PartyRepository {
         resumedAt = null
         localStatus = null
         pending = null
-        sharing = false
+        sharing = AluvioPlayback.state.value.shareLink
+        shareOnceKey = null
+        if (sharing && party.isHost) updateParty { it.copy(sharing = true) }
         sentStream = null
         publishedDuration = null
         _playback.value = null
@@ -345,6 +366,10 @@ object PartyRepository {
             _events.tryEmit(PartyEvent.MemberLeft(it.displayName))
         }
         if (previous.media.key != party.media.key) {
+            if (shareOnceKey != null && shareOnceKey != party.media.key) {
+                shareOnceKey = null
+                setSharing(false)
+            }
             ignoredWaiting.clear()
             waitStartedAt = null
             if (party.media != NO_PARTY_MEDIA && by != party.memberId) _events.tryEmit(PartyEvent.MediaChanged(party.media))
@@ -405,6 +430,8 @@ object PartyRepository {
     private fun stop() {
         coordinator?.cancel()
         coordinator = null
+        statusJob?.cancel()
+        statusJob = null
         chatRoomId = null
         seenChat.clear()
         pending = null

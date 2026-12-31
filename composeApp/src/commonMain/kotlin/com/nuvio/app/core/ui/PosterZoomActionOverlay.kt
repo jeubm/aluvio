@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -134,6 +135,11 @@ private val PosterZoomMenuSpring = spring<Float>(
     visibilityThreshold = Spring.DefaultDisplacementThreshold,
 )
 
+/** Menus drawn inside the screen: floating buttons step aside while there is one. */
+internal object FloatingCover {
+    var count by mutableIntStateOf(0)
+}
+
 /**
  * Apple-style long-press preview: the pressed poster lifts off the shelf and
  * springs to the centre of the screen, the app content behind is blurred and
@@ -155,6 +161,10 @@ fun NuvioPosterZoomActionOverlay(
     onDismissed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    DisposableEffect(Unit) {
+        FloatingCover.count++
+        onDispose { FloatingCover.count-- }
+    }
     val tokens = MaterialTheme.nuvio
     val previewShape = RoundedCornerShape(PosterZoomFinalCornerRadius)
     val hapticFeedback = LocalHapticFeedback.current

@@ -120,7 +120,7 @@
     <string name="touch_music_ui_play_a_track_to_see_its_lyrics">Odtwórz utwór, aby zobaczyć tekst.</string>
     <string name="touch_music_ui_play_all">Odtwórz wszystko</string>
     <string name="touch_music_ui_playing_from_device">ODTWARZANE Z TEGO URZĄDZENIA</string>
-    <string name="touch_music_ui_playing_from_nuvio">ODTWARZANE Z NUVIO MUZYKA</string>
+    <string name="touch_music_ui_playing_from_nuvio">ODTWARZANE Z ALUVIO MUZYKA</string>
     <string name="touch_music_ui_playing_from_source">ODTWARZANE Z %1$s</string>
     <string name="touch_music_ui_playlist">Playlista</string>
     <string name="touch_music_ui_playlist_2">PLAYLISTA</string>

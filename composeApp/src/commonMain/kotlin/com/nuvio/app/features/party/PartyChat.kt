@@ -1,5 +1,7 @@
 package com.nuvio.app.features.party
 
+import com.nuvio.app.features.party.salas.SalaSession
+import com.nuvio.app.features.party.salas.SalaUi
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.sync.SyncClientIdentity
 import kotlinx.coroutines.CancellationException
@@ -63,6 +65,10 @@ object PartyChat {
     private val _unread = MutableStateFlow(0)
     val unread: StateFlow<Int> = _unread.asStateFlow()
 
+    fun markRead() {
+        _unread.value = 0
+    }
+
     private val _incoming = MutableSharedFlow<PartyChatMessage>(extraBufferCapacity = 8)
     /** Messages written by other people while the chat panel is closed. */
     val incoming: SharedFlow<PartyChatMessage> = _incoming.asSharedFlow()
@@ -77,7 +83,10 @@ object PartyChat {
     fun setOpen(value: Boolean) {
         scope.launch {
             open = value
-            if (value) _unread.value = 0
+            if (value) {
+                markRead()
+                SalaUi.seenChatId = SalaSession.state.value.chat.lastOrNull()?.id
+            }
         }
     }
 

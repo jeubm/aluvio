@@ -1,6 +1,8 @@
 package com.nuvio.app.core.storage
 
 import android.content.Context
+import com.nuvio.app.features.party.salas.SalaSession
+import com.nuvio.app.features.player.AluvioPlayback
 
 internal actual object PlatformLocalAccountDataCleaner {
     private val preferenceNames = listOf(
@@ -40,7 +42,14 @@ internal actual object PlatformLocalAccountDataCleaner {
         "nuvio_collections",
         "nuvio_plugins",
         "nuvio_member_access",
+        "nuvio_search_history",
+        "aluvio_saved",
+        "aluvio_salas",
+        "aluvio_player",
     )
+
+    /** YouTube and Music; only the builds that have them set it. */
+    var forgetMedia: ((Context) -> Unit)? = null
 
     private var appContext: Context? = null
 
@@ -57,5 +66,8 @@ internal actual object PlatformLocalAccountDataCleaner {
                 .apply()
         }
         context.filesDir.resolve("nuvio_plugin_scrapers").deleteRecursively()
+        forgetMedia?.invoke(context)
+        SalaSession.leave()
+        AluvioPlayback.load { null }
     }
 }

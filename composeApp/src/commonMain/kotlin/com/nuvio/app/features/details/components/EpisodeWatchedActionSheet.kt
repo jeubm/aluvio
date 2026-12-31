@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAddCheckCircle
 import androidx.compose.material.icons.filled.Refresh
@@ -72,6 +73,8 @@ fun EpisodeWatchedActionSheet(
     hasActiveRewatch: Boolean = false,
     onMarkRewatched: () -> Unit = {},
     onUnmarkRewatched: () -> Unit = {},
+    groupLabel: String? = null,
+    onWatchTogether: () -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
@@ -117,6 +120,16 @@ fun EpisodeWatchedActionSheet(
                     )
                 } else {
                     Column {
+                        if (groupLabel != null) {
+                            NuvioBottomSheetActionRow(
+                                icon = Icons.Default.Groups,
+                                title = groupLabel,
+                                onClick = {
+                                    onWatchTogether()
+                                    dismiss()
+                                },
+                            )
+                        }
                         if (isEpisodeWatched && hasActiveRewatch) {
                             NuvioBottomSheetActionRow(
                                 icon = Icons.Default.Refresh,

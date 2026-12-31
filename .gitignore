@@ -38,5 +38,8 @@ iosApp/Configuration/DeviceSigning.local.json
 # Local MPVKit iOS build environment (sparse APFS image, see MPVKit docs)
 .mpvkit-build.sparseimage
 
+# Firebase project of this build.
+androidApp/google-services.json
+
 # Microsoft Teams emoji: personal use only, never publish.
 composeApp/src/commonMain/composeResources/files/emoji/

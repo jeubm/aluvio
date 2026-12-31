@@ -49,11 +49,14 @@ class CustomThemeColorsTest {
     fun customPaletteUsesSavedStopsAndReadableForegrounds() {
         val palette = ThemeColors.getColorPalette(AppTheme.CUSTOM, CustomThemeColors(0xFF0000, 0xFFFFFF, 0x000000))
 
-        assertEquals(listOf(Color.Red, Color.White, Color.Black), palette.accentGradient)
+        // Pure red and black are both too dark on a card, so they are lightened.
+        val red = Color.Red.readableOnCard(palette.backgroundCard)
+        val black = Color.Black.readableOnCard(palette.backgroundCard)
+        assertEquals(listOf(red, Color.White, black), palette.accentGradient)
         assertEquals(Color.White, palette.secondary)
-        assertEquals(Color.Black, palette.secondaryVariant)
+        assertEquals(black, palette.secondaryVariant)
         assertEquals(Color.Black, palette.onSecondary)
-        assertEquals(Color.White, palette.onSecondaryVariant)
+        assertEquals(Color.Black, palette.onSecondaryVariant)
         assertEquals(Color.White, palette.focusRing)
         assertEquals("#FFFFFF", palette.nativeAccentHex)
         assertTrue(palette.background.luminance() < 0.02f)
@@ -62,25 +65,26 @@ class CustomThemeColorsTest {
 
     @Test
     fun solidColorsUseOneBrushColorAndKeepTheExistingStorageFormat() {
-        val colors = CustomThemeColors.solid(0x123456)
-        val color = Color(0xFF123456)
+        val colors = CustomThemeColors.solid(0x4AC48A)
+        val color = Color(0xFF4AC48A)
         val palette = colors.toColorPalette()
 
         assertTrue(colors.isSolid)
-        assertEquals("#123456,#123456,#123456", colors.encode())
+        assertEquals("#4AC48A,#4AC48A,#4AC48A", colors.encode())
         assertEquals(colors, CustomThemeColors.decode(colors.encode()))
         assertEquals(listOf(color), palette.accentGradient)
         assertEquals(color, assertIs<SolidColor>(palette.accentBrush()).value)
         assertEquals(color, palette.secondary)
         assertEquals(color, palette.secondaryVariant)
-        assertEquals("#123456", palette.nativeAccentHex)
+        assertEquals("#4AC48A", palette.nativeAccentHex)
     }
 
     @Test
     fun gradientsWithMatchingEndColorsKeepAllThreeStops() {
         val palette = CustomThemeColors(0xFF0000, 0x0000FF, 0xFF0000).toColorPalette()
 
-        assertEquals(listOf(Color.Red, Color.Blue, Color.Red), palette.accentGradient)
+        val red = Color.Red.readableOnCard(palette.backgroundCard)
+        assertEquals(listOf(red, Color.Blue.readableOnCard(), red), palette.accentGradient)
     }
 
     @Test

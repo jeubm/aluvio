@@ -118,7 +118,7 @@ internal fun ShortsScreen(
             }
             Box {
                 ShortAction(Icons.Default.MoreVert, "More actions") { menu = true }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.then(LocalPanelBackground.current)) {
                     DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_media_more_and_quality)) }, { menu = false; comments = false; panel = true })
                     if (save != null) DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_media_save)) }, { menu = false; save("saved", video.videoId, video.title, info?.author.orEmpty()) })
                     if (save != null) DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_media_watch_later)) }, { menu = false; save("later", video.videoId, video.title, info?.author.orEmpty()) })
@@ -152,6 +152,6 @@ private fun ShortAction(icon: ImageVector, label: String, modifier: Modifier = M
                         selected: Boolean = false, action: () -> Unit) {
     IconButton(action, modifier.background(if (selected) MaterialTheme.colorScheme.primary
         else Color.Black.copy(alpha = .45f), CircleShape)) {
-        Icon(icon, label, tint = Color.White)
+        Icon(icon, label, tint = if (selected) MaterialTheme.colorScheme.onPrimary else Color.White)
     }
 }

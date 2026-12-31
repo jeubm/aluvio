@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.ui.draw.shadow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -513,10 +514,13 @@ fun NuvioToastHost(
             contentAlignment = Alignment.TopCenter,
         ) {
             Surface(
+                // Shadow goes under the panel: Surface's own would show through its transparent colour.
+                modifier = Modifier.shadow(tokens.elevation.overlay, RoundedCornerShape(NuvioTokens.Radius.xl))
+                    .nuvioPanel(RoundedCornerShape(NuvioTokens.Radius.xl), tokens.colors.surfacePopover),
                 shape = RoundedCornerShape(NuvioTokens.Radius.xl),
-                color = tokens.colors.surfacePopover,
+                color = Color.Transparent,
+                contentColor = tokens.colors.textPrimary,
                 tonalElevation = tokens.elevation.raised,
-                shadowElevation = tokens.elevation.overlay,
             ) {
                 Text(
                     text = currentToast.message,

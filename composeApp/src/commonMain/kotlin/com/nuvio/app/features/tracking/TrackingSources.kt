@@ -43,6 +43,12 @@ fun effectiveWatchProgressSource(
     isProviderAuthenticated: (TrackingProviderId) -> Boolean,
 ): WatchProgressSource {
     val providerId = requestedSource.providerId ?: return WatchProgressSource.NUVIO_SYNC
+    // Trakt is also the untouched default: with only Simkl connected, its history is the one to show.
+    if (requestedSource == WatchProgressSource.TRAKT && !isProviderAuthenticated(providerId) &&
+        isProviderAuthenticated(TrackingProviderId.SIMKL)
+    ) {
+        return WatchProgressSource.SIMKL
+    }
     return requestedSource.takeIf { isProviderAuthenticated(providerId) }
         ?: WatchProgressSource.NUVIO_SYNC
 }

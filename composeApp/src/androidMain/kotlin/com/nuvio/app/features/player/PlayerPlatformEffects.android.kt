@@ -48,6 +48,7 @@ actual fun LockPlayerToLandscape() {
 @Composable
 actual fun LockPlayerToPortrait() {
     val activity = LocalContext.current.findActivity() ?: return
+    if (!activity.shouldForceLandscapePlayer()) return
     DisposableEffect(activity) {
         activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         onDispose { activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }

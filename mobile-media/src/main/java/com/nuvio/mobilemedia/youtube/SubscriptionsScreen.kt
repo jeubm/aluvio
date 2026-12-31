@@ -8,6 +8,7 @@
 
 package com.nuvio.mobilemedia.youtube
 
+import com.nuvio.mobilemedia.LocalPanelBackground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -504,7 +505,7 @@ private fun AllChannels(subs: YtSubsPage, vm: YouTubeViewModel, onBack: () -> Un
         ) {
             Box(Modifier.weight(1f)) {
                 Choice(stringResource(sort.label()) + "  ▾", true) { sortMenu = true }
-                DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), containerColor = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.then(LocalPanelBackground.current)) {
                     SubsSort.entries.forEach { s ->
                         DropdownMenuItem(
                             text = { Text(stringResource(s.label()), fontWeight = if (s == sort) FontWeight.Bold else FontWeight.Normal) },

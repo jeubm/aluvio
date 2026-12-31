@@ -62,6 +62,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nuvio.mobilemedia.appPanel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import androidx.compose.ui.res.stringResource
@@ -97,13 +98,15 @@ internal fun YouTubePlayerPanel(videoId: String, vm: YouTubePlayerViewModel, pla
             Modifier.fillMaxSize().background(Color(0x99000000))
                 .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, onClick = onDismiss)
         )
+        val shape = if (wide) RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp) else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
         Surface(
             modifier = Modifier
                 .align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter)
                 .then(if (wide) Modifier.fillMaxHeight().widthIn(max = 440.dp) else Modifier.fillMaxWidth().height(maxHeight * 0.75f))
+                .appPanel(shape)
                 .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {},
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
-            shape = if (wide) RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp) else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+            color = Color.Transparent,
+            shape = shape,
         ) {
             CompositionLocalProvider(LocalContentColor provides Color.White) {
                 Column(Modifier.fillMaxSize().then(if (wide) Modifier.statusBarsPadding() else Modifier).navigationBarsPadding()) {
@@ -254,7 +257,8 @@ private fun Main(state: YtPlayerState, vm: YouTubePlayerViewModel, player: andro
 private fun Action(label: String, modifier: Modifier = Modifier, detail: String? = null, highlighted: Boolean = false, onClick: () -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
-        color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        color = if (highlighted) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.08f),
+        contentColor = if (highlighted) MaterialTheme.colorScheme.onPrimary else Color.White,
         shape = RoundedCornerShape(12.dp),
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {

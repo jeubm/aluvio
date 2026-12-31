@@ -1,5 +1,6 @@
 package com.nuvio.app.core.diagnostics
 
+import android.text.format.DateFormat
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -7,8 +8,12 @@ import android.os.Process
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.google.zxing.qrcode.encoder.Encoder
 import com.nuvio.app.features.party.salas.RecentSalas
+import com.nuvio.app.features.player.AluvioPlayback
 import com.nuvio.app.features.party.salas.SalaDiary
+import com.nuvio.app.core.ui.glass.GlassBarSurface
+import com.nuvio.app.features.party.salas.SalaGlass
 import com.nuvio.app.features.party.salas.SalaQr
+import com.nuvio.app.features.party.salas.SalaSession
 import com.nuvio.app.features.party.salas.SalaThemes
 import com.nuvio.app.features.party.salas.installSalaVoice
 import com.nuvio.app.features.party.salas.installSalaAlerts
@@ -39,8 +44,15 @@ internal fun installCrashLog(context: Context) {
     }
     installSalaVoice(context)
     installSalaAlerts(context)
+    SalaGlass.surface = { hazeState, modifier -> GlassBarSurface(hazeState, modifier) }
     RecentSalas.read = { salas.getString("recent", "").orEmpty() }
     RecentSalas.write = { salas.edit().putString("recent", it).apply() }
+    SalaSession.readResume = { salas.getString("resume", "").orEmpty() }
+    SalaSession.writeResume = { salas.edit().putString("resume", it).apply() }
+    val playback = context.getSharedPreferences("aluvio_player", Context.MODE_PRIVATE)
+    AluvioPlayback.load { playback.getString(it, null) }
+    AluvioPlayback.write = { key, value -> playback.edit().putString(key, value).apply() }
+    AluvioPlayback.clockIn = { DateFormat.getTimeFormat(context).format(Date(System.currentTimeMillis() + it)) }
     SalaDiary.read = { salas.getString("diary", "").orEmpty() }
     SalaDiary.write = { salas.edit().putString("diary", it).apply() }
     SalaThemes.read = { salas.getString("themes", "").orEmpty() }

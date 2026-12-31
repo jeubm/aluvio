@@ -37,6 +37,7 @@
     <string name="sala_error_code">No room has that code</string>
     <string name="sala_error_link">That is not a YouTube link</string>
     <string name="sala_group_action">Watch together</string>
+    <string name="sala_group_add">Add to the room</string>
     <string name="sala_watch">Watch now</string>
     <string name="sala_error_banned">You were removed from this room</string>
     <string name="sala_error_locked">The room is locked</string>
@@ -149,4 +150,7 @@
     <string name="sala_ready_hint">Invite people to watch together</string>
     <string name="sala_created">Room created</string>
     <string name="sala_back_to_room">Back to the room</string>
+    <string name="sala_bubble_hide">Hide this button</string>
+    <string name="sala_bubble_hidden">It comes back with the next message</string>
+    <string name="sala_update_app">Update the app: your version is too old for rooms</string>
 </resources>

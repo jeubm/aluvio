@@ -5,6 +5,11 @@
 
 package com.nuvio.mobilemedia.music
 
+import androidx.compose.material.icons.filled.Forward30
+import androidx.compose.material.icons.filled.Forward5
+import androidx.compose.material.icons.filled.Replay30
+import androidx.compose.material.icons.filled.Replay5
+import com.nuvio.mobilemedia.PlaybackPrefs
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -133,6 +138,7 @@ internal fun MusicVideoPlayerScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val seekSeconds = PlaybackPrefs.seekSeconds(context)
     val view = LocalView.current
     val resolver = viewModel<com.nuvio.mobilemedia.youtube.YouTubeViewModel> {
         com.nuvio.mobilemedia.youtube.YouTubeViewModel(context.applicationContext, loadHome = false)
@@ -549,7 +555,8 @@ internal fun MusicVideoPlayerScreen(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${formatMusicTime(scrubMs ?: positionMs)} / ${formatMusicTime(durationMs)}",
+                    text = "${formatMusicTime(scrubMs ?: positionMs)} / ${formatMusicTime(durationMs)}" +
+                        PlaybackPrefs.endsAtSuffix(context, scrubMs ?: positionMs, durationMs, player?.playbackParameters?.speed ?: 1f),
                     color = Color.White,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -570,23 +577,23 @@ internal fun MusicVideoPlayerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     VideoCircleButton(
-                        icon = Icons.Default.Replay10,
-                        label = stringResource(R.string.touch_music_ui_back_10_seconds),
+                        icon = when (seekSeconds) { 5 -> Icons.Default.Replay5; 30 -> Icons.Default.Replay30; else -> Icons.Default.Replay10 },
+                        label = stringResource(R.string.playback_seek_back_seconds, seekSeconds),
                         size = 40.dp,
                         onClick = {
                             player?.let {
-                                it.seekTo((it.currentPosition - 10_000L).coerceAtLeast(0L))
+                                it.seekTo((it.currentPosition - seekSeconds * 1_000L).coerceAtLeast(0L))
                             }
                         }
                     )
                     VideoCircleButton(
-                        icon = Icons.Default.Forward10,
-                        label = stringResource(R.string.touch_music_ui_forward_10_seconds),
+                        icon = when (seekSeconds) { 5 -> Icons.Default.Forward5; 30 -> Icons.Default.Forward30; else -> Icons.Default.Forward10 },
+                        label = stringResource(R.string.playback_seek_forward_seconds, seekSeconds),
                         size = 40.dp,
                         onClick = {
                             player?.let {
                                 val max = it.duration.takeIf { d -> d > 0L } ?: Long.MAX_VALUE
-                                it.seekTo((it.currentPosition + 10_000L).coerceAtMost(max))
+                                it.seekTo((it.currentPosition + seekSeconds * 1_000L).coerceAtMost(max))
                             }
                         }
                     )

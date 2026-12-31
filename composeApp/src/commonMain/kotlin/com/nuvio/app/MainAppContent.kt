@@ -1,12 +1,14 @@
 package com.nuvio.app
 
+import com.nuvio.app.features.party.salas.SalaAlerts
+import com.nuvio.app.features.party.salas.SalaBubble
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.player.LockPlayerToPortrait
+import com.nuvio.app.features.party.salas.SalaPresence
 import com.nuvio.app.features.party.salas.salaCandidate
 import com.nuvio.app.features.party.salas.SalaSession
 import com.nuvio.app.features.party.salas.SalaUi
@@ -320,6 +322,8 @@ internal fun MainAppContent(
         var selectedPosterActionTarget by remember { mutableStateOf<PosterActionTarget?>(null) }
         var selectedPosterAnchor by remember { mutableStateOf<PosterZoomAnchor?>(null) }
         val posterOverlayHazeState = rememberHazeState()
+        val salaHazeState = rememberHazeState()
+        val inSala by SalaSession.state.collectMappedAsState { it.room != null }
         var selectedContinueWatchingForActions by remember { mutableStateOf<ContinueWatchingItem?>(null) }
         var selectedContinueWatchingZoomAnchor by remember { mutableStateOf<PosterZoomAnchor?>(null) }
         val libraryDisintegrationRequests = remember { DisintegrationRequestController<String>() }
@@ -366,10 +370,13 @@ internal fun MainAppContent(
         StreamAutoPlayPolicy::isEffectivelyEnabled,
     )
     var visiblePlayerEntries by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { SalaSession.restore() }
+    SalaPresence()
     var streamLandscapeLoadingVisible by remember(currentRoute) { mutableStateOf(false) }
     if (currentRoute is PlayerRoute || visiblePlayerEntries > 0 || streamLandscapeLoadingVisible) {
         // Inside a room the phone may stay upright: small video and the chat below.
-        val inRoom by SalaSession.state.collectMappedAsState { it.room != null }
+        val connected by SalaSession.state.collectMappedAsState { it.room != null }
+        val inRoom = connected && !SalaUi.otherMedia
         val window = LocalWindowInfo.current.containerSize
         val upright = inRoom && SalaUi.landscape == false
         if (!inRoom || SalaUi.landscape == true) LockPlayerToLandscape()
@@ -786,6 +793,48 @@ internal fun MainAppContent(
         }
     }
 
+        var pendingAddonLink by remember { mutableStateOf<String?>(null) }
+        val installAddonFromLink: (String) -> Unit = { url ->
+            coroutineScope.launch {
+                activateTab(AppScreenTab.Settings)
+                navController.navigate(AddonsSettingsRoute(addonsSettingsTitle)) {
+                    launchSingleTop = true
+                }
+                NuvioToastController.show(getString(Res.string.addons_modal_checking_title))
+                AddonRepository.initialize()
+                when (val result = AddonRepository.addAddon(url)) {
+                    is AddAddonResult.Success -> {
+                        NuvioToastController.show(
+                            getString(Res.string.addons_modal_success_message, result.manifest.name),
+                        )
+                    }
+
+                    is AddAddonResult.TrackingConsentRequired -> {
+                        AddonRepository.requestTrackingConsent(result.manifest)
+                    }
+
+                    is AddAddonResult.Error -> {
+                        NuvioToastController.show(result.message)
+                    }
+                }
+            }
+        }
+        NuvioStatusModal(
+            isVisible = pendingAddonLink != null,
+            title = stringResource(Res.string.addon_link_title),
+            message = stringResource(
+                Res.string.addon_link_message,
+                pendingAddonLink.orEmpty().substringAfter("://").substringBefore('/'),
+            ),
+            confirmText = stringResource(Res.string.addon_link_confirm),
+            dismissText = stringResource(Res.string.action_cancel),
+            onConfirm = {
+                pendingAddonLink?.let(installAddonFromLink)
+                pendingAddonLink = null
+            },
+            onDismiss = { pendingAddonLink = null },
+        )
+
         LaunchedEffect(navController) {
             if (!ownsAppRuntime) return@LaunchedEffect
             AppDeepLinkRepository.pendingDeepLink.collectLatest { deepLink ->
@@ -808,27 +857,8 @@ internal fun MainAppContent(
                     }
 
                     is AppDeepLink.AddonInstall -> {
-                        activateTab(AppScreenTab.Settings)
-                        navController.navigate(AddonsSettingsRoute(addonsSettingsTitle)) {
-                            launchSingleTop = true
-                        }
-                        NuvioToastController.show(getString(Res.string.addons_modal_checking_title))
-                        AddonRepository.initialize()
-                        when (val result = AddonRepository.addAddon(deepLink.manifestUrl)) {
-                            is AddAddonResult.Success -> {
-                                NuvioToastController.show(
-                                    getString(Res.string.addons_modal_success_message, result.manifest.name),
-                                )
-                            }
-
-                            is AddAddonResult.TrackingConsentRequired -> {
-                                AddonRepository.requestTrackingConsent(result.manifest)
-                            }
-
-                            is AddAddonResult.Error -> {
-                                NuvioToastController.show(result.message)
-                            }
-                        }
+                        // Any app can send this link, so the person decides.
+                        pendingAddonLink = deepLink.manifestUrl
                         AppDeepLinkRepository.markConsumed(deepLink)
                     }
 
@@ -1197,6 +1227,13 @@ internal fun MainAppContent(
         }
 
         LaunchedEffect(Unit) {
+            SalaActions.browse.collect { video ->
+                activateTab(if (video) AppScreenTab.YouTube else AppScreenTab.Music)
+                while (navController.popBackStack()) Unit
+            }
+        }
+
+        LaunchedEffect(Unit) {
             SalaActions.openRequests.collect {
                 navController.navigate(PartyRoute(title = watchPartyTitle)) { launchSingleTop = true }
             }
@@ -1447,6 +1484,11 @@ internal fun MainAppContent(
                         } else {
                             Modifier
                         },
+                    )
+                    // Only with a room open and not under the player: the room button blurs what is behind it.
+                    .then(
+                        if (inSala && navController.currentRoute !is PlayerRoute) Modifier.hazeSource(state = salaHazeState)
+                        else Modifier,
                     )
                     .nuvioAmbientBackground(),
             ) {
@@ -1898,7 +1940,7 @@ internal fun MainAppContent(
                     val libraryItem = posterActionTarget.libraryItem
                         ?: preview.toLibraryItem(savedAtEpochMs = 0L)
                     val groupCandidate = salaCandidate(
-                        preview.type, preview.id, preview.name, null, null, preview.poster,
+                        preview.type, preview.id, preview.name, null, null, preview.poster, preview.banner, preview.logo,
                     )
                     val groupLabel = stringResource(Res.string.sala_group_action)
                     NuvioPosterZoomActionOverlay(
@@ -2298,19 +2340,15 @@ internal fun MainAppContent(
             }
 
             val route = navController.currentRoute
-            val roomOpen by SalaSession.state.collectMappedAsState { it.room != null }
-            if (roomOpen && route !is PartyRoute && route !is PlayerRoute && route !is StreamRoute) {
-                ExtendedFloatingActionButton(
-                    onClick = { navController.navigate(PartyRoute(title = watchPartyTitle)) { launchSingleTop = true } },
-                    icon = { Icon(Icons.Default.Groups, contentDescription = null) },
-                    text = { Text(stringResource(Res.string.sala_back_to_room)) },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(bottom = 96.dp)
-                        .zIndex(16f),
-                )
-            }
+            SideEffect { SalaAlerts.roomOnScreen = route is PartyRoute || route is PlayerRoute }
+            SalaBubble(
+                allowed = route !is PartyRoute && route !is PlayerRoute && route !is StreamRoute,
+                // Above the music bar when there is one.
+                bottomPadding = if (MediaPages.musicBarShown) 178.dp else 96.dp,
+                hazeState = salaHazeState,
+                onOpen = { navController.navigate(PartyRoute(title = watchPartyTitle)) { launchSingleTop = true } },
+                modifier = Modifier.navigationBarsPadding().statusBarsPadding().zIndex(16f),
+            )
 
             NuvioToastHost(
                 modifier = Modifier

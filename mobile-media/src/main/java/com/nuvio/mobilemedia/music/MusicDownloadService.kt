@@ -27,6 +27,11 @@ class MusicDownloadService : Service() {
     private var update: Job? = null
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // Android 15 caps dataSync services at 6 h a day; not stopping then is a crash.
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        stopSelf()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val owner = MusicRuntime.current
         if (owner == null || intent?.getIntExtra("profile", -1) != owner.profile) {

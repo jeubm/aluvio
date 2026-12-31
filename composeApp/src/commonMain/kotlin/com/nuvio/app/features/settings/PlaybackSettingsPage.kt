@@ -33,6 +33,7 @@ internal fun LazyListScope.playbackSettingsContent(
                         )
                     }
                 }
+                AluvioPlaybackSettings(isTablet)
             }
             SettingsPage.PlaybackPlayer -> PlaybackPlayerSettings(isTablet, settings)
             SettingsPage.PlaybackStreamSelection -> PlaybackStreamSettings(isTablet, settings)

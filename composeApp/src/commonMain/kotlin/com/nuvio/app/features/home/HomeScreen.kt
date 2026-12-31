@@ -1116,8 +1116,14 @@ fun HomeScreen(
             Modifier
         }
 
-        val scrolled by remember(homeListState) { derivedStateOf { homeListState.firstVisibleItemIndex > 0 } }
-        if (showHeroSlot && scrolled) {
+        // Without the hero the rows pass under the status bar as soon as the list moves.
+        val scrolled by remember(homeListState, showHeroSlot) {
+            derivedStateOf {
+                homeListState.firstVisibleItemIndex > 0 ||
+                    (!showHeroSlot && homeListState.firstVisibleItemScrollOffset > 0)
+            }
+        }
+        if (scrolled) {
             Box(
                 Modifier.align(Alignment.TopCenter).zIndex(1f).fillMaxWidth()
                     .windowInsetsTopHeight(WindowInsets.statusBars)

@@ -25,10 +25,17 @@ internal class PartyClock(
 
     fun addSample(serverMs: Long, sentAt: TimeMark) {
         val roundTripMs = sentAt.elapsedNow().inWholeMilliseconds.coerceAtLeast(0L)
-        if (roundTripMs > bestRoundTripMs) return
+        // A faster sample wins for a minute; after that the clock may have drifted, so take any.
+        val stale = (anchorMark?.elapsedNow()?.inWholeSeconds ?: 0L) >= 60L
+        if (roundTripMs > bestRoundTripMs && !stale) return
         bestRoundTripMs = roundTripMs
         anchorServerMs = serverMs + roundTripMs / 2
         anchorMark = timeSource.markNow()
+    }
+
+    /** After a reconnect or a sleep the old best sample says nothing about now. */
+    fun forgetBest() {
+        bestRoundTripMs = Long.MAX_VALUE
     }
 
     fun reset() {

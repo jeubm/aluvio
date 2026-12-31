@@ -120,7 +120,7 @@
     <string name="touch_music_ui_play_a_track_to_see_its_lyrics">Speel een nummer af om de songtekst te zien.</string>
     <string name="touch_music_ui_play_all">Alles afspelen</string>
     <string name="touch_music_ui_playing_from_device">AFGESPEELD VANAF DIT APPARAAT</string>
-    <string name="touch_music_ui_playing_from_nuvio">AFGESPEELD VANAF NUVIO MUZIEK</string>
+    <string name="touch_music_ui_playing_from_nuvio">AFGESPEELD VANAF ALUVIO MUZIEK</string>
     <string name="touch_music_ui_playing_from_source">AFGESPEELD VANAF %1$s</string>
     <string name="touch_music_ui_playlist">Afspeellijst</string>
     <string name="touch_music_ui_playlist_2">AFSPEELLIJST</string>

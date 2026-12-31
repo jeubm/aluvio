@@ -69,6 +69,12 @@ class MusicLosslessOutputStore internal constructor(private val library: MusicRu
         refresh()
     }
 
+    @Synchronized
+    fun release() {
+        audioManager?.unregisterAudioDeviceCallback(callback)
+        audioManager = null
+    }
+
     fun refresh() {
         val types = audioManager?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
             .orEmpty()

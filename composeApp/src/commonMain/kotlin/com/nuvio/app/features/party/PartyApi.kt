@@ -46,7 +46,7 @@ internal object PartyApi {
         withContext(Dispatchers.Main) {
             val entry = body.trim() to clientId
             sending += entry
-            val sent = SalaSession.sendChatMessage(body)
+            val sent = SalaSession.sendChatMessage(body, clientId)
             sending -= entry
             if (sent == null) return@withContext PartyChatSendResult(error = "network")
             clientIds[sent.id] = clientId

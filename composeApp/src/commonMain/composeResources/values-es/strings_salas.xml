@@ -37,6 +37,7 @@
     <string name="sala_error_code">No hay ninguna sala con ese código</string>
     <string name="sala_error_link">Ese enlace no es de YouTube</string>
     <string name="sala_group_action">Ver en grupo</string>
+    <string name="sala_group_add">Añadir a la sala</string>
     <string name="sala_watch">Ver ahora</string>
     <string name="sala_error_banned">Te expulsaron de esta sala</string>
     <string name="sala_error_locked">La sala está bloqueada</string>
@@ -149,4 +150,7 @@
     <string name="sala_ready_hint">Invita para verla juntos</string>
     <string name="sala_created">Sala creada</string>
     <string name="sala_back_to_room">Volver a la sala</string>
+    <string name="sala_bubble_hide">Ocultar este botón</string>
+    <string name="sala_bubble_hidden">Vuelve con el próximo mensaje</string>
+    <string name="sala_update_app">Actualiza la app: tu versión es muy vieja para las salas</string>
 </resources>

@@ -21,19 +21,20 @@ internal class MusicSecurePreferencesStore internal constructor(private val libr
         encryptedName: String
     ): SharedPreferences {
         val scoped = library.name(encryptedName)
-        return opened.getOrPut(scoped) { create(context.applicationContext, scoped) }
+        return opened.getOrPut(scoped) { openMusicSecureStore(context.applicationContext, scoped) }
     }
+}
 
-    private fun create(context: Context, name: String): SharedPreferences {
-        val key = MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-        return EncryptedSharedPreferences.create(
-            context,
-            name,
-            key,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
-    }
+/** Also used by the app's local backup. */
+fun openMusicSecureStore(context: Context, name: String): SharedPreferences {
+    val key = MasterKey.Builder(context)
+        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+        .build()
+    return EncryptedSharedPreferences.create(
+        context,
+        name,
+        key,
+        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+    )
 }

@@ -52,6 +52,7 @@ import com.nuvio.app.core.ui.NuvioBackButton
 import com.nuvio.app.core.ui.nuvioTypeScale
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.centeredVerticalBarPadding
+import com.nuvio.app.features.party.salas.LocalSalaBelow
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_player_close
 import org.jetbrains.compose.resources.stringResource
@@ -117,19 +118,22 @@ internal fun OpeningOverlay(
             )
         }
 
-        NuvioBackButton(
-            onClick = onBack,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(LocalVerticalBarPadding.current)
-                .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Top))
-                .padding(top = 20.dp, start = horizontalSafePadding, end = horizontalSafePadding + 20.dp),
-            containerColor = Color.Black.copy(alpha = 0.3f),
-            contentColor = Color.White,
-            buttonSize = 44.dp,
-            iconSize = 24.dp,
-            contentDescription = stringResource(Res.string.compose_player_close),
-        )
+        // Under a room, its bar already has a back button and its own menu in this corner.
+        if (!LocalSalaBelow.current) {
+            NuvioBackButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(LocalVerticalBarPadding.current)
+                    .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Top))
+                    .padding(top = 20.dp, start = horizontalSafePadding, end = horizontalSafePadding + 20.dp),
+                containerColor = Color.Black.copy(alpha = 0.3f),
+                contentColor = Color.White,
+                buttonSize = 44.dp,
+                iconSize = 24.dp,
+                contentDescription = stringResource(Res.string.compose_player_close),
+            )
+        }
 
         val targetProgress = progress?.coerceIn(0f, 1f)
         val animatedProgress by animateFloatAsState(

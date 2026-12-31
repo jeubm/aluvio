@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -234,7 +235,7 @@ internal fun PlayerSeekSection(
                 time,
                 color = Color.White.copy(alpha = 0.9f),
                 style = MaterialTheme.typography.labelMedium,
-                modifier = if (onTimeClick != null) Modifier.clickable(onClick = onTimeClick) else Modifier,
+                modifier = if (onTimeClick != null) Modifier.clickable(role = Role.Button, onClick = onTimeClick) else Modifier,
             )
             Spacer(Modifier.weight(1f))
             if (screenIcon != null) {

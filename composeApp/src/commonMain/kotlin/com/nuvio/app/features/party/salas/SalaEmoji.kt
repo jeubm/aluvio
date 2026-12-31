@@ -1,5 +1,6 @@
 package com.nuvio.app.features.party.salas
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +12,8 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -20,6 +23,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.network.NetworkHeaders
+import coil3.network.httpHeaders
+import coil3.request.ImageRequest
 import nuvio.composeapp.generated.resources.Res
 
 /** Longest key of the map, in UTF-16 units. */
@@ -82,6 +89,24 @@ internal fun SalaEmojiGlyph(entry: SalaEmojiEntry, modifier: Modifier = Modifier
     }
 }
 
+/** The still image stays until the animated one arrives, and for good when offline. */
+@Composable
+private fun AnimatedEmoji(file: String) {
+    var animated by remember(file) { mutableStateOf(false) }
+    // Too big for the APK: the rooms server hands them to members, Coil keeps them by URL.
+    val context = LocalPlatformContext.current
+    val request = remember(file) {
+        ImageRequest.Builder(context)
+            .data("$SALAS_URL/emoji/$file")
+            .httpHeaders(NetworkHeaders.Builder().set("Authorization", SalaSession.authorization.orEmpty()).build())
+            .build()
+    }
+    Box(Modifier.fillMaxSize()) {
+        if (!animated) AsyncImage(Res.getUri("files/emoji/$file"), contentDescription = null, modifier = Modifier.fillMaxSize())
+        AsyncImage(request, contentDescription = null, modifier = Modifier.fillMaxSize(), onSuccess = { animated = true })
+    }
+}
+
 /** Aluvio's own drawings, sent as a whole message such as `[sticker:amor]`. */
 internal val SALA_STICKERS = listOf("hola", "amor", "jaja", "wow", "triste", "palomitas", "pausa", "zzz")
 
@@ -130,7 +155,7 @@ internal fun SalaText(text: String, mentions: List<SalaMention> = emptyList()) {
     }
     val inline = spans.associate { (_, file) ->
         file to InlineTextContent(Placeholder(1.4.em, 1.4.em, PlaceholderVerticalAlign.TextCenter)) {
-            AsyncImage(Res.getUri("files/emoji/$file"), contentDescription = null, modifier = Modifier.fillMaxSize())
+            AnimatedEmoji(file)
         }
     }
     Text(annotated, inlineContent = inline)

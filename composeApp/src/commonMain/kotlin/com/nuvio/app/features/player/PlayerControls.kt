@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.collectMappedAsState
 import com.nuvio.app.features.party.salas.SalaSession
 import com.nuvio.app.features.party.salas.SalaUi
@@ -37,10 +38,8 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.Replay10
 import com.nuvio.app.features.party.salas.LocalSalaBelow
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import androidx.compose.material3.Icon
@@ -236,7 +235,8 @@ internal fun PlayerControlsShell(
         ) {
             // Under a room the small video only gets the usual controls of a small player.
             val salaBelow = LocalSalaBelow.current
-            val inSala by SalaSession.state.collectMappedAsState { it.room != null }
+            val connected by SalaSession.state.collectMappedAsState { it.room != null }
+            val inSala = connected && !SalaUi.otherMedia
             if (useLegacyLayout && !salaBelow) {
                 PlayerHeader(
                     title = title,
@@ -322,7 +322,8 @@ internal fun PlayerControlsShell(
                 PlayerSeekSection(
                     snapshot = playbackSnapshot,
                     displayedPositionMs = displayedPositionMs,
-                    time = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, showRemainingTime),
+                    time = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, showRemainingTime) +
+                        endsAtSuffix(displayedPositionMs, playbackSnapshot.durationMs, playbackSnapshot.playbackSpeed),
                     onScrubChange = onScrubChange,
                     onScrubFinished = {
                         onInteraction()
@@ -386,7 +387,8 @@ internal fun PlayerControlsShell(
                     PlayerSeekSection(
                         snapshot = playbackSnapshot,
                         displayedPositionMs = displayedPositionMs,
-                        time = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, showRemainingTime),
+                        time = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, showRemainingTime) +
+                        endsAtSuffix(displayedPositionMs, playbackSnapshot.durationMs, playbackSnapshot.playbackSpeed),
                         onScrubChange = onScrubChange,
                         onScrubFinished = {
                             onInteraction()
@@ -633,14 +635,15 @@ private fun CenterControls(
     onTogglePlayback: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val seekSeconds = AluvioPlayback.state.collectAsStateWithLifecycle().value.seekSeconds
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(metrics.centerGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SideControlButton(
-            icon = Icons.Rounded.Replay10,
-            contentDescription = stringResource(Res.string.compose_player_seek_back_10),
+            icon = seekBackIcon(seekSeconds),
+            contentDescription = stringResource(Res.string.player_seek_back_seconds, seekSeconds),
             metrics = metrics,
             onClick = onSeekBack,
         )
@@ -651,8 +654,8 @@ private fun CenterControls(
             onClick = onTogglePlayback,
         )
         SideControlButton(
-            icon = Icons.Rounded.Forward10,
-            contentDescription = stringResource(Res.string.compose_player_seek_forward_10),
+            icon = seekForwardIcon(seekSeconds),
+            contentDescription = stringResource(Res.string.player_seek_forward_seconds, seekSeconds),
             metrics = metrics,
             onClick = onSeekForward,
         )
@@ -757,6 +760,7 @@ private fun ProgressControls(
             onScrubChange = onScrubChange,
             onScrubFinished = onScrubFinished,
             chapters = chapters,
+            endsAt = endsAtSuffix(displayedPositionMs, playbackSnapshot.durationMs, playbackSnapshot.playbackSpeed),
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -833,6 +837,7 @@ internal fun PlayerSeekBar(
     onScrubFinished: (Long) -> Unit,
     modifier: Modifier = Modifier,
     chapters: List<PlayerChapter> = emptyList(),
+    endsAt: String = "",
 ) {
     val seekDurationMs = durationMs.coerceAtLeast(1L)
     val seekDescription = stringResource(Res.string.player_seek_position)
@@ -860,7 +865,7 @@ internal fun PlayerSeekBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TimePill(text = formatPlaybackTime(displayedPositionMs), fontSize = metrics.timeSize)
-            TimePill(text = formatPlaybackTime(durationMs), fontSize = metrics.timeSize)
+            TimePill(text = formatPlaybackTime(durationMs) + endsAt, fontSize = metrics.timeSize)
         }
     }
 }
@@ -1007,7 +1012,11 @@ internal fun LockedPlayerOverlay(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TimePill(text = formatPlaybackTime(displayedPositionMs), fontSize = metrics.timeSize)
-                    TimePill(text = formatPlaybackTime(durationMs), fontSize = metrics.timeSize)
+                    TimePill(
+                        text = formatPlaybackTime(durationMs) +
+                            endsAtSuffix(displayedPositionMs, playbackSnapshot.durationMs, playbackSnapshot.playbackSpeed),
+                        fontSize = metrics.timeSize,
+                    )
                 }
             } else {
                 PlayerTimeline(
@@ -1018,7 +1027,8 @@ internal fun LockedPlayerOverlay(
                     enabled = false,
                 )
                 Text(
-                    text = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, showRemainingTime),
+                    text = formatPlaybackRuntime(displayedPositionMs, playbackSnapshot.durationMs, showRemainingTime) +
+                        endsAtSuffix(displayedPositionMs, playbackSnapshot.durationMs, playbackSnapshot.playbackSpeed),
                     style = MaterialTheme.nuvioTypeScale.bodyMd.copy(fontSize = (metrics.timeSize.value + 2).sp),
                     color = Color.White.copy(alpha = 0.9f),
                     modifier = Modifier.align(Alignment.End),

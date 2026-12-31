@@ -9,6 +9,7 @@
 
 package com.nuvio.mobilemedia
 
+import androidx.compose.material.icons.filled.Group
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -497,6 +498,18 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
             SheetHeader(song.thumbnailUrl, song.title, listOfNotNull(song.artist.takeIf { it.isNotBlank() }, song.albumName).joinToString(" · "))
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SheetRow(Icons.Default.PlayArrow, stringResource(R.string.music_dl_play)) { play(listOf(song), 0); selected = null }
+                // Only YouTube songs can be heard by others; files and private servers stay on this phone.
+                val share = GroupWatch.share
+                if (share != null && !local && !MusicAddonRegistry.isAddonTrack(song.videoId)) {
+                    val inRoom by GroupWatch.inRoom.collectAsState()
+                    val title = listOf(song.title, song.artist).filter { it.isNotBlank() }.joinToString(" · ")
+                    SheetRow(Icons.Default.Group, stringResource(if (inRoom) R.string.room_add else R.string.room_watch_together)) {
+                        share(song.videoId, title, song.thumbnailUrl, false, null); selected = null
+                    }
+                    if (inRoom) SheetRow(Icons.Default.PlayArrow, stringResource(R.string.room_play_now)) {
+                        share(song.videoId, title, song.thumbnailUrl, true, null); selected = null
+                    }
+                }
                 SheetRow(Icons.Default.PlayArrow, stringResource(R.string.music_dl_play_next)) { MusicPlayer.playNext(song); selected = null }
                 SheetRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.music_dl_add_queue)) { MusicPlayer.enqueue(song); selected = null }
                 if (!local) when (entry?.status) {
@@ -544,7 +557,7 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
 internal fun Confirm(label: String, run: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     Choice(label) { confirm = true }
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("$label?") },
+    if (confirm) AlertDialog(modifier = Modifier.appPanel(), containerColor = androidx.compose.ui.graphics.Color.Transparent, onDismissRequest = { confirm = false }, title = { Text("$label?") },
         confirmButton = { TextButton({ confirm = false; run() }) { Text("Confirm") } },
         dismissButton = { TextButton({ confirm = false }) { Text(androidx.compose.ui.res.stringResource(R.string.touch_action_cancel)) } })
 }
@@ -559,7 +572,7 @@ private fun Playlist(item: StoredPlaylist, back: () -> Unit, play: (Int) -> Unit
         }
         MusicLocalPlaylistScreen(item, back, play, { confirm = true })
     }
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text(androidx.compose.ui.res.stringResource(R.string.touch_music_delete_playlist_question)) },
+    if (confirm) AlertDialog(modifier = Modifier.appPanel(), containerColor = androidx.compose.ui.graphics.Color.Transparent, onDismissRequest = { confirm = false }, title = { Text(androidx.compose.ui.res.stringResource(R.string.touch_music_delete_playlist_question)) },
         confirmButton = { TextButton({ MusicLibrary.deletePlaylist(item.id); back() }) { Text(androidx.compose.ui.res.stringResource(R.string.touch_media_delete)) } },
         dismissButton = { TextButton({ confirm = false }) { Text(androidx.compose.ui.res.stringResource(R.string.touch_action_cancel)) } })
 }

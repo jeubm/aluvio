@@ -1,7 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.Menu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -89,7 +89,7 @@ internal fun PlayerToolbar(
                 icon = Icons.Rounded.MoreVert,
                 onClick = { menu = true },
             )
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            Menu(expanded = menu, onDismissRequest = { menu = false }) {
                 @Composable
                 fun item(label: String, icon: ImageVector, onClick: () -> Unit) = DropdownMenuItem(
                     text = { Text(label) },

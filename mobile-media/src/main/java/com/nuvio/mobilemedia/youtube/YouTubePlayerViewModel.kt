@@ -223,7 +223,8 @@ class YouTubePlayerViewModel(
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { call(info).ignoreElements().blockingAwait() } }
             result.fold(
-                onSuccess = { _state.update { s -> s.copy(info = s.info?.let(apply), message = okMessage) } },
+                // Another video may be on screen by now.
+                onSuccess = { _state.update { s -> s.copy(info = s.info?.let { if (it.videoId == info.videoId) apply(it) else it }, message = okMessage) } },
                 onFailure = {
                     Log.e(TAG, "action failed", it)
                     _state.update { s -> s.copy(message = text(R.string.nutube_try_again)) }
@@ -298,6 +299,7 @@ class YouTubePlayerViewModel(
         _state.update { it.copy(playlists = null, loading = true, message = null) }
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { media.getPlaylistsInfoObserve(info.videoId).blockingFirst() } }
+            if (_state.value.info?.videoId != info.videoId) return@launch
             _state.update { s ->
                 s.copy(
                     loading = false,
@@ -320,6 +322,7 @@ class YouTubePlayerViewModel(
                     call.ignoreElements().blockingAwait()
                 }
             }
+            if (_state.value.info?.videoId != info.videoId) return@launch
             _state.update { s ->
                 if (result.isSuccess) {
                     s.copy(
@@ -541,7 +544,8 @@ class YouTubePlayerViewModel(
     fun startChat() {
         val key = _state.value.info?.liveChatKey ?: return
         if (chatSubscription?.isDisposed == false) return
-        chatSubscription = service.liveChatService.openLiveChatObserve(key)
+        // Asked for off the main thread, where the engine waits while Music has borrowed it.
+        chatSubscription = Observable.defer { service.liveChatService.openLiveChatObserve(key) }
             .subscribeOn(Schedulers.io())
             .subscribe(
                 { item ->

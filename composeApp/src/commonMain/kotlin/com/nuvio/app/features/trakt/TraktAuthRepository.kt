@@ -281,7 +281,8 @@ object TraktAuthRepository : TrackingAuthProvider {
 
         val expectedState = authState.pendingAuthorizationState
         val callbackState = parsedUrl.parameters["state"].orEmpty().trim()
-        if (!expectedState.isNullOrBlank() && callbackState != expectedState) {
+        // A callback nobody asked for is refused too.
+        if (expectedState.isNullOrBlank() || callbackState != expectedState) {
             clearPendingAuthorization()
             persist(profileId)
             publish(

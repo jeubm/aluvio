@@ -9,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 
 class SalaQueueSearchTest {
     @Test
@@ -39,7 +40,7 @@ class SalaQueueSearchTest {
         assertEquals(1, candidate.media.season)
         assertEquals(1, candidate.media.episode)
         assertEquals("tt0903747:1:1", candidate.media.editionId)
-        assertEquals("Breaking Bad · T1 E1", candidate.title)
+        assertEquals("Breaking Bad · ${localizedSeasonEpisodeCode(1, 1)}", candidate.title)
         assertEquals("Pilot", candidate.meta.episodeTitle)
     }
 

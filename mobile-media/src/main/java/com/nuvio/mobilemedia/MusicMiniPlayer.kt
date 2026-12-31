@@ -8,6 +8,9 @@
 
 package com.nuvio.mobilemedia
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.fadeOut
@@ -67,6 +70,13 @@ internal sealed interface MusicPageAction {
 
 /** The app's glass surface for the two player bars; mobile-media can't depend on the app. */
 val LocalMiniBarBackground = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
+
+/** The app paints its theme's gradient behind dialogs and menus; same reason. */
+val LocalPanelBackground = staticCompositionLocalOf<Modifier> { Modifier.background(Color.Black) }
+
+/** For a dialog or menu whose own colour is transparent. */
+@Composable
+internal fun Modifier.appPanel(shape: Shape = AlertDialogDefaults.shape): Modifier = clip(shape).then(LocalPanelBackground.current)
 
 /** How the app-wide bar and the Music page talk to each other. */
 internal object MusicBarLink {

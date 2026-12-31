@@ -55,14 +55,15 @@ internal val LocalLaunchAnimationLoading = staticCompositionLocalOf<((Boolean) -
 internal val LocalLaunchIcon = staticCompositionLocalOf { AppIconOption.ORIGINAL }
 
 /**
- * Splash animado de Aluvio (~3,4 s). Las medidas salen de `maquetas/mezcla.html`
+ * Splash animado de Aluvio (~4,1 s). Las medidas salen de `maquetas/mezcla.html`
  * (MEZCLA dur=3.4; perro=140; letra=44; sep=14; grosor=8; aire=0.7); el dibujo está en
  * las coordenadas de 432 del logo.
  *
  * 1. Se abren los ojos solos.
  * 2. Las piezas entran, cada una por su lado, y forman el perrito vacío.
  * 3. Un líquido de colores lo llena y aparecen los colores reales.
- * 4. Parpadea, se aparta y las letras de "Aluvio" saltan una a una.
+ * 4. Se aparta y las letras de "Aluvio" saltan una a una.
+ * 5. Ladea la cabeza a la izquierda, parpadea dos veces y vuelve (`maquetas/splash3.py`).
  */
 @Composable
 internal fun LaunchAnimation(onFinished: () -> Unit) {
@@ -83,8 +84,8 @@ internal fun LaunchAnimation(onFinished: () -> Unit) {
             previous = now
         }
         progress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = DURATION_MS, easing = LinearEasing)
+            targetValue = END_MS.toFloat() / DURATION_MS,
+            animationSpec = tween(durationMillis = END_MS, easing = LinearEasing)
         )
         delay(220)
         exitAlpha.animateTo(
@@ -110,7 +111,11 @@ internal fun LaunchAnimation(onFinished: () -> Unit) {
     }
 }
 
+/** The entrance is timed as fractions of this; the head tilt runs past it, in milliseconds. */
 private const val DURATION_MS = 3400
+private const val END_MS = 4130
+private const val TILT_DEGREES = -15f // to the left, away from the word
+private val Neck = Offset(216f, 280f) // what the head turns around
 private const val MASCOT_DP = 140f
 private const val WORD_DP = 44f
 private const val GAP_DP = 14f
@@ -120,6 +125,7 @@ private const val EYE_R = 22.4f - 3.5f * AIR
 private const val WORD = "Aluvio"
 
 private val Ink = Color(0xFF030309)
+private val Fur = Color(0xFF49494C)
 private val Hollow = Color(0xFF1C1C26)
 private val Cyan = Color(0xFF22D3EE)
 private val EyeRing = Color(0xFF67E8F9)
@@ -177,12 +183,16 @@ private fun DrawScope.drawLockup(
 private fun DrawScope.drawMascot(t: Float, paths: AluvioMascotPaths) {
     val liquid = easeInOutCubic(segment(t, 0.54f, 0.70f))
     val real = easeInOutCubic(segment(t, 0.71f, 0.79f))
-    val swing = segment(t, 0.44f, 0.56f).let { 11f * sin(it * PI.toFloat() * 3f) * (1f - it) }
+    val ms = t * DURATION_MS
+    val landing = segment(t, 0.44f, 0.56f).let { 11f * sin(it * PI.toFloat() * 3f) * (1f - it) }
+    // The bone swings again while the head tilts.
+    val swing = landing + segment(ms, 3080f, END_MS.toFloat()).let { 14f * sin(it * PI.toFloat() * 5f) * (1f - it) }
+    val tilt = TILT_DEGREES * easeOutBack(segment(ms, 3030f, 3380f)) * (1f - easeOutBack(segment(ms, 3780f, 4130f)))
 
     // El perrito vacío queda opaco debajo mientras entra el color real: sin transparencias dobles.
     if (real < 1f) drawHollowMascot(t, paths, liquid, swing)
-    layer(real) { drawRealMascot(paths, swing) }
-    drawEyes(t, liquid)
+    layer(real) { drawRealMascot(paths, swing, tilt) }
+    rotate(tilt, pivot = Neck) { drawEyes(t, liquid) }
 }
 
 private fun DrawScope.drawHollowMascot(t: Float, paths: AluvioMascotPaths, liquid: Float, swing: Float) {
@@ -232,21 +242,28 @@ private fun DrawScope.drawHollowMascot(t: Float, paths: AluvioMascotPaths, liqui
     }
 }
 
-private fun DrawScope.drawRealMascot(paths: AluvioMascotPaths, swing: Float) {
+private fun DrawScope.drawRealMascot(paths: AluvioMascotPaths, swing: Float, tilt: Float) {
+    // Only seen when the head tilts: without it the background shows above the collar.
+    if (tilt != 0f) {
+        drawPath(paths.neck, Fur)
+        drawPath(paths.neckSides, Ink, style = Line)
+    }
     translate(0f, 12f * AIR) {
         drawPath(paths.collar, Pink)
         drawPath(paths.collar, Ink, style = Line)
         drawPath(paths.collarDivider, Ink, style = Line)
     }
-    drawPath(paths.silhouette, Color(0xFF49494C))
-    clipPath(paths.silhouette) {
-        drawPath(paths.cheekLeft, Color(0xFF757477))
-        drawPath(paths.cheekRight, Color(0xFF757477))
+    rotate(tilt, pivot = Neck) {
+        drawPath(paths.silhouette, Fur)
+        clipPath(paths.silhouette) {
+            drawPath(paths.cheekLeft, Color(0xFF757477))
+            drawPath(paths.cheekRight, Color(0xFF757477))
+        }
+        drawPath(paths.silhouette, Ink, style = Line)
+        drawPath(paths.ears, Color(0xFF222226))
+        drawBrows(paths)
+        drawMuzzle(paths, Ink)
     }
-    drawPath(paths.silhouette, Ink, style = Line)
-    drawPath(paths.ears, Color(0xFF222226))
-    drawBrows(paths)
-    drawMuzzle(paths, Ink)
     hanging(swing) {
         drawPath(paths.bone, Color(0xFFDAD9DA))
         drawPath(paths.bone, Ink, style = Line)
@@ -271,7 +288,9 @@ private fun DrawScope.drawMuzzle(paths: AluvioMascotPaths, color: Color) {
 private fun DrawScope.drawEyes(t: Float, liquid: Float) {
     // Start-up can hold the first frame: draw nothing rather than two flat slivers.
     if (t <= 0.02f) return
-    val blink = 1f - sin(PI.toFloat() * segment(t, 0.86f, 0.93f))
+    val ms = t * DURATION_MS
+    val blink = (1f - sin(PI.toFloat() * segment(ms, 3330f, 3530f))) *
+        (1f - sin(PI.toFloat() * segment(ms, 3560f, 3760f)))
     val open = (easeOutCubic(segment(t, 0.01f, 0.08f)) * blink).coerceAtLeast(0.08f)
     for (x in listOf(179f, 253f)) {
         val eye = Offset(x, 185f)
@@ -329,6 +348,8 @@ private class AluvioMascotPaths {
     )
     val collar = parse("M127 261 L305 261 V290 C305 305 260 317 216 317 S127 305 127 290 Z")
     val collarDivider = parse("M216 290 V317")
+    val neck = parse("M142 232 L129 272 H303 L290 232 Z")
+    val neckSides = parse("M142 232 L129 270 M290 232 L303 270")
     val cheekLeft = parse("M83 205 C122 167 175 185 169 226 Q166 250 133 276 H83 Z")
     val cheekRight = parse("M349 205 C310 167 257 185 263 226 Q266 250 299 276 H349 Z")
     val ears = parse("M150 127 Q151 113 156 98 Q159 91 163 98 Q170 111 172 122 Q173 125 169 126 L156 132 Q149 134 150 127 Z M282 127 Q281 113 276 98 Q273 91 269 98 Q262 111 260 122 Q259 125 263 126 L276 132 Q283 134 282 127 Z")

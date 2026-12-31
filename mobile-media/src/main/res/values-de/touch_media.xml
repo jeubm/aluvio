@@ -120,7 +120,7 @@
     <string name="touch_music_ui_play_a_track_to_see_its_lyrics">Spiele einen Titel ab, um den Songtext zu sehen.</string>
     <string name="touch_music_ui_play_all">Alle abspielen</string>
     <string name="touch_music_ui_playing_from_device">WIEDERGABE VON DIESEM GERÄT</string>
-    <string name="touch_music_ui_playing_from_nuvio">WIEDERGABE VON NUVIO MUSIK</string>
+    <string name="touch_music_ui_playing_from_nuvio">WIEDERGABE VON ALUVIO MUSIK</string>
     <string name="touch_music_ui_playing_from_source">WIEDERGABE VON %1$s</string>
     <string name="touch_music_ui_playlist">Playlist</string>
     <string name="touch_music_ui_playlist_2">PLAYLIST</string>

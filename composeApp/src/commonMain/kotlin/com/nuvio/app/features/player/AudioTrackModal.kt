@@ -1,5 +1,11 @@
 package com.nuvio.app.features.player
 
+import nuvio.composeapp.generated.resources.player_voice_boost_strong
+import nuvio.composeapp.generated.resources.player_voice_boost_soft
+import nuvio.composeapp.generated.resources.player_voice_boost_off
+import nuvio.composeapp.generated.resources.player_voice_boost
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -120,7 +126,9 @@ fun AudioTrackModal(
                     )
                 }
 
+                // Same audio sink as night mode, so it is offered on the same players.
                 if (showNightMode) {
+                    VoiceBoostSection(modifier = Modifier.padding(top = 12.dp))
                     NightModeSection(
                         mode = nightMode,
                         onModeChanged = onNightModeChanged,
@@ -275,6 +283,45 @@ private fun CenterMixSection(
                 enabled = currentDb != 0,
                 onClick = { onLevelChanged(0) },
             )
+        }
+    }
+}
+
+@Composable
+private fun VoiceBoostSection(modifier: Modifier = Modifier) {
+    val options by AluvioPlayback.state.collectAsStateWithLifecycle()
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.player_voice_boost),
+            color = Color.White,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        FlowRow(
+            modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            VoiceBoost.entries.forEach { level ->
+                val selected = level == options.voiceBoost
+                AudioChip(
+                    label = stringResource(
+                        when (level) {
+                            VoiceBoost.OFF -> Res.string.player_voice_boost_off
+                            VoiceBoost.SOFT -> Res.string.player_voice_boost_soft
+                            VoiceBoost.STRONG -> Res.string.player_voice_boost_strong
+                        },
+                    ),
+                    checked = selected,
+                    interaction = Modifier.selectable(
+                        selected = selected,
+                        role = Role.RadioButton,
+                        onClick = { AluvioPlayback.setVoiceBoost(level) },
+                    ),
+                )
+            }
         }
     }
 }

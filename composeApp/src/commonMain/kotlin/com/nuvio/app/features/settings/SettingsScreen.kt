@@ -1,5 +1,7 @@
 package com.nuvio.app.features.settings
 
+import androidx.compose.ui.graphics.Color
+import com.nuvio.app.core.ui.nuvioPanelBackground
 import com.nuvio.app.core.build.AppFeaturePolicy
 
 import androidx.compose.foundation.layout.Arrangement
@@ -729,6 +731,7 @@ private fun MobileSettingsScreen(
                     onTestUpdateBannerClick = onTestUpdateBannerClick,
                     showSupportersContributorsPage = AppFeaturePolicy.supportersContributorsPageEnabled,
                 )
+                SettingsPage.LocalBackup -> localBackupSettingsContent(isTablet = false)
                 SettingsPage.Advanced -> advancedSettingsContent(
                     isTablet = false,
                     rememberLastProfileEnabled = rememberLastProfileEnabled,
@@ -949,8 +952,10 @@ private fun TabletSettingsScreen(
         Surface(
             modifier = Modifier
                 .width(280.dp)
-                .fillMaxSize(),
-            color = MaterialTheme.colorScheme.surface,
+                .fillMaxSize()
+                .nuvioPanelBackground(MaterialTheme.colorScheme.surface),
+            color = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
             Column(
                 modifier = Modifier
@@ -1162,6 +1167,7 @@ private fun TabletSettingsScreen(
                         onTestUpdateBannerClick = onTestUpdateBannerClick,
                         showSupportersContributorsPage = AppFeaturePolicy.supportersContributorsPageEnabled,
                     )
+                    SettingsPage.LocalBackup -> localBackupSettingsContent(isTablet = true)
                     SettingsPage.Advanced -> advancedSettingsContent(
                         isTablet = true,
                         rememberLastProfileEnabled = rememberLastProfileEnabled,

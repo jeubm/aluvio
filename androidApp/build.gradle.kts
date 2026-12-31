@@ -19,7 +19,11 @@ plugins {
     alias(libs.plugins.androidxBaselineProfile)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.sentry.android.gradle)
+    alias(libs.plugins.googleServices) apply false
 }
+
+// Push notifications need the Firebase file, which stays out of git; without it they are simply off.
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
 
 val localProps = Properties().apply {
     val propsFile = rootProject.file("local.properties")

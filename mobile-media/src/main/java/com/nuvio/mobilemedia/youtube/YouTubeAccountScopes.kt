@@ -29,12 +29,21 @@ object YouTubeAccountScopes {
 
     @Volatile private var owner: Int? = null
     @Volatile private var activeSession: Any? = null
-    internal fun currentOrNull() = activeSession?.let(::AccountScope)
+    /** NuTube's session while Music borrows the engine; NuTube still counts as open, so no tap is dropped. */
+    @Volatile private var lentBy: Any? = null
+    internal fun currentOrNull() = (lentBy ?: activeSession)?.let(::AccountScope)
     internal fun current() = checkNotNull(currentOrNull())
-    internal fun active(scope: AccountScope) = scope.session === activeSession && owner != null
+    /** Whose account [currentOrNull] is signed in with. */
+    internal fun currentProfile() = if (lentBy != null) videoProfile else owner
+    /** A sign-in waiting to be approved adds its account to whatever list is loaded: don't swap it. */
+    @Volatile internal var signingIn = false
+    internal fun active(scope: AccountScope) =
+        scope.session === lentBy || (scope.session === activeSession && owner != null)
     private var saved: String? = null
     private var musicSession: Any? = null
     private var musicProfile: Int? = null
+    private var videoSession: Any? = null
+    private var videoProfile: Int? = null
     private var isMusic = false
     private fun store(context: Context): ProtectedProfilePreferences {
         val name = if (isMusic) "music_accounts" else "video_accounts"
@@ -71,6 +80,29 @@ object YouTubeAccountScopes {
 
     internal fun open(context: Context, profile: Int, session: Any) = synchronized(lock) {
         load(context, profile, session, music = false)
+        videoSession = session
+        videoProfile = profile
+    }
+
+    /**
+     * Music keeps playing while NuTube is open, but the engine holds one account list: lend it Music's for [block],
+     * then give NuTube its own back.
+     * shortcut: a main-thread engine call during the lookup does not wait and may use Music's account.
+     */
+    internal fun <T> asMusic(context: Context, scope: AccountScope, block: () -> T): T = synchronized(lock) {
+        if (signingIn || active(scope) || scope.session !== musicSession) return@synchronized block()
+        val back = videoSession
+        lentBy = back
+        try {
+            load(context, checkNotNull(musicProfile), scope.session, music = true)
+            block()
+        } finally {
+            try {
+                if (back != null) load(context, checkNotNull(videoProfile), back, music = false)
+            } finally {
+                lentBy = null
+            }
+        }
     }
 
     private fun load(context: Context, profile: Int, session: Any, music: Boolean) {
@@ -91,6 +123,7 @@ object YouTubeAccountScopes {
     }
 
     internal fun close(session: Any) = synchronized(lock) {
+        if (videoSession === session) videoSession = null
         if (activeSession === session) {
             activeSession = null
             owner = null
@@ -101,7 +134,7 @@ object YouTubeAccountScopes {
         }
     }
 
-    internal fun file(name: String) = name + "_" + (owner ?: "inactive")
+    internal fun file(name: String) = name + "_" + (owner ?: videoProfile?.takeIf { lentBy != null } ?: "inactive")
 
     private fun signIn(): YouTubeSignInService? =
         runCatching { YouTubeServiceManager.instance().signInService as? YouTubeSignInService }.getOrNull()
@@ -121,6 +154,8 @@ object YouTubeAccountScopes {
     }
 
     private fun ensure(context: Context, scope: AccountScope) {
+        // Wait for Music to give the engine back, except on the main thread: it must not stall on the network.
+        if (scope.session === lentBy && !android.os.Looper.getMainLooper().isCurrentThread) synchronized(lock) {}
         check(active(scope)) { "NuTube is closed" }
     }
 

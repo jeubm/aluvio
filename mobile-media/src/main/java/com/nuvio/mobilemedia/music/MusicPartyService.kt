@@ -48,6 +48,11 @@ class MusicPartyService : Service() {
         startForeground(NOTIFICATION_ID, buildNotification())
     }
 
+    // Android 15 caps dataSync services at 6 h a day; not stopping then is a crash.
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        stopSelf()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP || MusicRuntime.current == null) {
             MusicRuntime.current?.musicPartyManager?.stop()

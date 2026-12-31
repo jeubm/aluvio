@@ -5,6 +5,7 @@
 
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.appPanel
 import com.nuvio.mobilemedia.R
 
 import androidx.activity.compose.BackHandler
@@ -58,6 +59,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lyrics
@@ -320,16 +322,40 @@ internal fun MusicNowPlayingScreen(
                     onClick = onClose
                 )
                 Spacer(Modifier.width(if (compact) 9.dp else 14.dp))
-                Text(
-                    text = if (compact) stringResource(R.string.touch_music_ui_now_playing_nuvio_one_music) else stringResource(R.string.touch_music_ui_now_playing),
+                // A phone's header has no room for the words next to the buttons: they came out cut.
+                if (compact) Spacer(Modifier.weight(1f)) else Text(
+                    text = stringResource(R.string.touch_music_ui_now_playing),
                     color = Color.White.copy(alpha = 0.62f),
-                    fontSize = if (compact) 11.sp else 11.sp,
-                    letterSpacing = if (compact) 1.6.sp else 2.4.sp,
+                    fontSize = 11.sp,
+                    letterSpacing = 2.4.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                val group = com.nuvio.mobilemedia.GroupWatch.share
+                val roomLabel = song?.let { com.nuvio.mobilemedia.groupLabel(it.videoId) }
+                // Only YouTube songs can be heard by others; files and private servers stay on this phone.
+                if (group != null && song != null && roomLabel != null && song.localUri.isNullOrBlank() &&
+                    !song.videoId.startsWith("local:") && !MusicAddonRegistry.isAddonTrack(song.videoId)
+                ) {
+                    NowHeaderButton(
+                        icon = Icons.Default.Groups,
+                        label = roomLabel,
+                        onClick = {
+                            // This screen can be a window over the app and would hide the room.
+                            onClose()
+                            group(
+                                song.videoId,
+                                listOf(song.title, song.artist).filter { it.isNotBlank() }.joinToString(" · "),
+                                song.thumbnailUrl,
+                                false,
+                                null,
+                            )
+                        }
+                    )
+                    Spacer(Modifier.width(8.dp))
+                }
                 if (song != null && song.localUri.isNullOrBlank()) {
                     NowHeaderButton(
                         icon = when {
@@ -1133,8 +1159,7 @@ private fun SignalPathDialog(
                     .fillMaxWidth()
                     .widthIn(max = 560.dp)
                     .heightIn(max = 760.dp)
-                    .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
-                    .background(MusicPalette.surface)
+                    .appPanel(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 17.dp),
             ) {

@@ -170,7 +170,9 @@ actual object ThemeSettingsStorage {
 
     actual fun replaceFromSyncPayload(payload: JsonObject) {
         preferences?.edit()?.apply {
-            profileScopedSyncKeys.forEach { remove(ProfileScopedKey.of(it)) }
+            // The official app does not know the gradient switch: its payload must not reset ours.
+            profileScopedSyncKeys.filterNot { it == gradientBackgroundEnabledKey && it !in payload }
+                .forEach { remove(ProfileScopedKey.of(it)) }
         }?.apply()
 
         payload.decodeSyncString(selectedThemeKey)?.let(::saveSelectedTheme)

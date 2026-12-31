@@ -289,7 +289,7 @@ internal fun PlayerScreenRuntime.BindPartyEffects() {
     val partyState by PartyRepository.state.collectAsState()
 
     // S-25: at the end the room moves on. The command carries the revision, so only the first one counts.
-    LaunchedEffect(playbackSnapshot.isEnded) {
+    LaunchedEffect(playbackSnapshot.isEnded, partyState.party?.id) {
         val party = PartyRepository.state.value.party ?: return@LaunchedEffect
         if (playbackSnapshot.isEnded && party.canControl && partyHasNext) SalaSession.ended()
     }
@@ -297,6 +297,12 @@ internal fun PlayerScreenRuntime.BindPartyEffects() {
     val key = partyKey
     val sharing = partyState.party?.let { it.isHost && it.sharing } == true
     val sharedStream = if (sharing) currentPartyStream() else null
+
+    val otherMedia = partyState.party?.let { it.media.key != key } == true
+    DisposableEffect(otherMedia) {
+        SalaUi.otherMedia = otherMedia
+        onDispose { SalaUi.otherMedia = false }
+    }
 
     DisposableEffect(playerController) {
         val source = playerController as? PlayerSystemControlSource
@@ -332,6 +338,17 @@ internal fun PlayerScreenRuntime.BindPartyEffects() {
         if (sharing) PartyRepository.shareStream(sharedStream)
     }
 
+    // Same title, another source: the room has to hear about it too.
+    var publishedSource by remember { mutableStateOf<Pair<String, String>?>(null) }
+    LaunchedEffect(partyId, key, activeSourceUrl) {
+        val previous = publishedSource
+        publishedSource = key to activeSourceUrl
+        if (partyId != null && previous != null && previous.first == key && previous.second != activeSourceUrl &&
+            PartyRepository.state.value.party?.media?.key == key
+        ) {
+            PartyRepository.publishMedia(currentPartyMedia(), positionMs = currentPlaybackPositionMs())
+        }
+    }
     LaunchedEffect(key) {
         partyBehind = false
         val previous = partyPreviousKey
@@ -365,6 +382,7 @@ internal fun PlayerScreenRuntime.BindPartyEffects() {
         var lastSeek: TimeMark? = null
         var lastCorrection: TimeMark? = null
         var lastSeq: Pair<Long, String?>? = null
+        var wasConnected = true
         var lastStatus: ReportedPartyStatus? = null
         var wasInBackground = false
         var publishedInitial = false
@@ -379,7 +397,11 @@ internal fun PlayerScreenRuntime.BindPartyEffects() {
                 (playerController as? PlayerSystemControlSource)?.keepsPlaybackInBackground != true
             val resumedFromBackground = wasInBackground && !partyAppInBackground
             wasInBackground = partyAppInBackground
-            if (resumedFromBackground) lastSeq = null
+            // Orders pressed while offline never reached the room: take its state again on return.
+            val connected = SalaSession.state.value.connected
+            if (resumedFromBackground || (connected && !wasConnected)) lastSeq = null
+            if (resumedFromBackground) SalaSession.resyncClock()
+            wasConnected = connected
             val behindGap = PartyRepository.playback.value
                 ?.takeIf { partyBehind && party.media.key == partyKey }
                 ?.let { PartySync.expectedPositionMs(it, PartyRepository.nowMs(), snapshot.durationMs) - currentPlaybackPositionMs() }
@@ -681,7 +703,7 @@ internal fun BoxScope.RenderParty(
                 )
             }
         }
-        if (party != null && !showPartyPanel) FloatingReactions()
+        if (party != null && !showPartyPanel && !rememberIsInPictureInPicture()) FloatingReactions()
         PartyPanel(
             visible = panelVisible,
             width = panelWidth,

@@ -120,7 +120,7 @@
     <string name="touch_music_ui_play_a_track_to_see_its_lyrics">Reproduce una pista para ver su letra.</string>
     <string name="touch_music_ui_play_all">Reproducir todo</string>
     <string name="touch_music_ui_playing_from_device">REPRODUCIENDO DESDE ESTE DISPOSITIVO</string>
-    <string name="touch_music_ui_playing_from_nuvio">REPRODUCIENDO DESDE NUVIO MÚSICA</string>
+    <string name="touch_music_ui_playing_from_nuvio">REPRODUCIENDO DESDE ALUVIO MÚSICA</string>
     <string name="touch_music_ui_playing_from_source">REPRODUCIENDO DESDE %1$s</string>
     <string name="touch_music_ui_playlist">Lista</string>
     <string name="touch_music_ui_playlist_2">LISTA</string>

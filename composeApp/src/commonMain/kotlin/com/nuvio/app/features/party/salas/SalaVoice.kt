@@ -3,7 +3,9 @@ package com.nuvio.app.features.party.salas
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -15,6 +17,9 @@ data class SalaIceServer(val url: String, val username: String?, val credential:
 interface SalaVoiceEngine {
     fun start(iceServers: List<SalaIceServer>, send: (to: String, data: String) -> Unit)
 
+    /** New relay credentials for the links of a running call. */
+    fun update(iceServers: List<SalaIceServer>)
+
     /** We just arrived, so we make the first move with [peer]. */
     fun offer(peer: String)
     fun signal(from: String, data: String)
@@ -24,6 +29,9 @@ interface SalaVoiceEngine {
     fun setMuted(muted: Boolean)
     fun setVolume(peer: String, volume: Float)
     fun stop()
+
+    /** Reports who is talking while the call runs: member ids, and "" for this phone. */
+    fun onSpeaking(listener: (Set<String>) -> Unit) {}
 }
 
 data class SalaVoiceState(
@@ -33,6 +41,8 @@ data class SalaVoiceState(
     /** Only speaking while the button is held. */
     val pushToTalk: Boolean = false,
     val volumes: Map<String, Float> = emptyMap(),
+    /** Who is talking right now: member ids, and "" for this phone. */
+    val speaking: Set<String> = emptySet(),
 )
 
 /** Voice chat of the room. The server only relays the set-up messages; audio goes phone to phone (or TURN). */
@@ -45,6 +55,10 @@ object SalaVoice {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val _state = MutableStateFlow(SalaVoiceState())
     val state = _state.asStateFlow()
+
+    /** The relay credential lasts 4 h and the server renews it with over 1 h left, so this never lets it expire. */
+    private const val CREDENTIAL_REFRESH_MS = 30 * 60 * 1000L
+    private var refresh: Job? = null
 
     /** The room has shown us in the call, so vanishing from it later means we were dropped. */
     private var confirmed = false
@@ -87,10 +101,17 @@ object SalaVoice {
                 onFailed()
                 return@launch
             }
+            engine.onSpeaking { heard ->
+                _state.update {
+                    val speaking = if (it.muted) heard - "" else heard
+                    if (it.joined && it.speaking != speaking) it.copy(speaking = speaking) else it
+                }
+            }
             engine.start(call.iceServers) { to, data -> scope.launch { SalaSession.voiceSignal(to, data) } }
             call.peers.forEach(engine::offer)
             confirmed = false
             _state.value = SalaVoiceState(joined = true)
+            refresh = scope.launch { keepCredentialsFresh(engine) }
         }
     }
 
@@ -100,7 +121,18 @@ object SalaVoice {
         scope.launch { SalaSession.voiceLeave() }
     }
 
+    private suspend fun keepCredentialsFresh(engine: SalaVoiceEngine) {
+        while (true) {
+            delay(CREDENTIAL_REFRESH_MS)
+            // Joining again is how the server hands out credentials; it also unmutes us there.
+            val call = SalaSession.voiceJoin() ?: continue
+            engine.update(call.iceServers)
+            if (_state.value.muted) SalaSession.voiceMute(true)
+        }
+    }
+
     private fun drop() {
+        refresh?.cancel()
         engine?.stop()
         _state.value = SalaVoiceState()
     }

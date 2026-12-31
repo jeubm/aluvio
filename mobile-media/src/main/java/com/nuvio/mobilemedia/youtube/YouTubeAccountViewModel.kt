@@ -107,13 +107,16 @@ class YouTubeAccountViewModel(
 
     fun startSignIn() {
         signIn?.dispose()
+        YouTubeAccountScopes.signingIn = false
         _state.update { it.copy(error = null, code = null) }
         signIn = signInService.signInObserve()
+            .doOnSubscribe { YouTubeAccountScopes.signingIn = true }
             .subscribeOn(Schedulers.io())
             .subscribe(
                 { code -> _state.update { it.copy(code = code) } },
                 { e ->
                     Log.e(TAG, "sign-in failed", e)
+                    YouTubeAccountScopes.signingIn = false
                     YouTubeSignInReturn.cancelled(context)
                     _state.update { it.copy(code = null, error = "Couldn't start sign-in. Check your connection and try again.") }
                 },
@@ -122,6 +125,7 @@ class YouTubeAccountViewModel(
                     _state.update { it.copy(code = null) }
                     runCatching { YouTubeAccountScopes.save(context, scope) }
                         .onFailure { Log.e(TAG, "couldn't save the new sign-in", it) }
+                    YouTubeAccountScopes.signingIn = false
                     refresh()
                     // Leave the browser's "Device connected" page and come back to the app.
                     YouTubeSignInReturn.backToApp(context)
@@ -131,6 +135,7 @@ class YouTubeAccountViewModel(
 
     fun cancelSignIn() {
         signIn?.dispose()
+        YouTubeAccountScopes.signingIn = false
         YouTubeSignInReturn.cancelled(context)
         _state.update { it.copy(code = null) }
     }
@@ -171,6 +176,7 @@ class YouTubeAccountViewModel(
 
     override fun onCleared() {
         signIn?.dispose()
+        YouTubeAccountScopes.signingIn = false
         YouTubeSignInReturn.cancelled(context)
     }
 }

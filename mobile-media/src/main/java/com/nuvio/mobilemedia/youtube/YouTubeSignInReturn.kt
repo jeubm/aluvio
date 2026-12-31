@@ -135,6 +135,11 @@ class YouTubeSignInKeepAlive : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // Android 15 caps dataSync services at 6 h a day; not stopping then is a crash.
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        stopSelf()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(CHANNEL) == null) {

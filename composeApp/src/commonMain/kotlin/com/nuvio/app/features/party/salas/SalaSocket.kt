@@ -28,4 +28,6 @@ internal val SALA_EVENTS = listOf(
     "chat:reaction",
     "playback:requested",
     "playback:answered",
+    "control:asked",
+    "link:asked",
 )

@@ -30,11 +30,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.LightMode
@@ -247,8 +245,8 @@ internal fun FoldControls(
             }
             Tile(onClick = interact(onSeekBack), modifier = Modifier.weight(1f).fillMaxHeight()) {
                 Icon(
-                    imageVector = Icons.Rounded.Replay10,
-                    contentDescription = stringResource(Res.string.compose_player_seek_back_10),
+                    imageVector = seekBackIcon(AluvioPlayback.state.value.seekSeconds),
+                    contentDescription = stringResource(Res.string.player_seek_back_seconds, AluvioPlayback.state.value.seekSeconds),
                     tint = Color.White,
                     modifier = Modifier.size(NuvioTokens.Icon.xl),
                 )
@@ -275,8 +273,8 @@ internal fun FoldControls(
             }
             Tile(onClick = interact(onSeekForward), modifier = Modifier.weight(1f).fillMaxHeight()) {
                 Icon(
-                    imageVector = Icons.Rounded.Forward10,
-                    contentDescription = stringResource(Res.string.compose_player_seek_forward_10),
+                    imageVector = seekForwardIcon(AluvioPlayback.state.value.seekSeconds),
+                    contentDescription = stringResource(Res.string.player_seek_forward_seconds, AluvioPlayback.state.value.seekSeconds),
                     tint = Color.White,
                     modifier = Modifier.size(NuvioTokens.Icon.xl),
                 )

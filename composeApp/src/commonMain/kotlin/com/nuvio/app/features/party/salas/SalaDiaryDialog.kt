@@ -1,5 +1,9 @@
 package com.nuvio.app.features.party.salas
 
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.ui.graphics.Color
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.nuvioPanel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +45,8 @@ internal fun SalaDiaryDialog(onDismiss: () -> Unit) {
     var entries by remember { mutableStateOf(SalaDiary.list()) }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     AlertDialog(
+        modifier = Modifier.nuvioPanel(AlertDialogDefaults.shape, MaterialTheme.nuvio.colors.surfaceDialog),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.sala_diary_close)) } },
         title = { Text(stringResource(Res.string.sala_diary_title)) },

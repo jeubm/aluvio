@@ -33,7 +33,8 @@ object AndroidAppUpdaterPlatform {
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)
-        .followSslRedirects(true)
+        // Never from HTTPS down to plain HTTP.
+        .followSslRedirects(false)
         .build()
 
     private var appContext: Context? = null
@@ -74,6 +75,7 @@ object AndroidAppUpdaterPlatform {
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
+            require(assetUrl.startsWith("https://")) { "Updates only come over HTTPS." }
             val context = requireContext()
             val safeName = assetName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
             val destination = File(File(context.cacheDir, "updates"), safeName)
@@ -143,6 +145,10 @@ object AndroidAppUpdaterPlatform {
         val context = requireContext()
         val apkFile = File(path)
         check(apkFile.exists()) { runBlocking { getString(Res.string.updates_downloaded_file_missing) } }
+        // The signature is Android's to check; that it is this app and not another one is ours.
+        check(context.packageManager.getPackageArchiveInfo(path, 0)?.packageName == context.packageName) {
+            runBlocking { getString(Res.string.updates_downloaded_file_missing) }
+        }
 
         val apkUri = FileProvider.getUriForFile(
             context,

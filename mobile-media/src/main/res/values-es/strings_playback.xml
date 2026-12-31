@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_ends_at">termina %1$s</string>
+    <string name="playback_seek_back_seconds">Retroceder %1$d segundos</string>
+    <string name="playback_seek_forward_seconds">Avanzar %1$d segundos</string>
+    <string name="room_watch_together">Ver en grupo</string>
+    <string name="room_add">Añadir a la sala</string>
+    <string name="room_play_now">Ver ahora en la sala</string>
+</resources>

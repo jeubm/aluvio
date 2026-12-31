@@ -1,5 +1,8 @@
 package com.nuvio.app.features.media
 
+import kotlinx.coroutines.MainScope
+import com.nuvio.app.features.player.AluvioPlayback
+import com.nuvio.app.features.party.salas.SalaActions
 import androidx.media3.common.Player
 import com.nuvio.app.features.party.PartyCorrection
 import com.nuvio.app.features.party.PartySync
@@ -18,6 +21,19 @@ import kotlin.math.abs
 /** Keeps the YouTube player in step with the room, when the room is on the same video. */
 internal fun installGroupYouTube() {
     MediaPages.openVideo = { GroupWatch.open.value = it }
+    GroupWatch.share = SalaActions::shareVideo
+    MainScope().launch {
+        SalaSession.state.collect {
+            GroupWatch.inRoom.value = it.room != null
+            GroupWatch.roomVideo.value = it.room?.playback?.media?.videoId
+        }
+    }
+    GroupWatch.mayAutoSkip = { videoId ->
+        // The host's seek reaches everyone, so nobody else skips on their own.
+        val state = SalaSession.state.value
+        state.room?.playback?.media?.videoId != videoId ||
+            (state.isHost && AluvioPlayback.state.value.roomSkipSponsors)
+    }
     GroupWatch.leadsQueue = { videoId ->
         // While the room is on this video nobody moves on by themselves.
         SalaSession.state.value.room?.playback?.media?.videoId == videoId

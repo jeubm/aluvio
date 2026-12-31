@@ -2289,10 +2289,10 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="collections_editor_tmdb_without_genres">Hariç tutulan tür kimlikleri</string>
     <string name="collections_editor_tmdb_without_genres_helper">Bu TMDB tür numaralarıyla eşleşen başlıkları hariç tutun.</string>
     <string name="collections_editor_tmdb_without_genres_placeholder">Animasyon için 16</string>
-    <string name="collections_editor_tmdb_without_keywords">Hariç tutulan anahtar kelime ID\'leri</string>
+    <string name="collections_editor_tmdb_without_keywords">Hariç tutulan anahtar kelime ID'leri</string>
     <string name="collections_editor_tmdb_without_keywords_helper">Bu TMDB anahtar kelime numaralarıyla eşleşen yapımları hariç tutun.</string>
     <string name="collections_editor_tmdb_without_keywords_placeholder">9715</string>
-    <string name="collections_editor_tmdb_without_companies">Hariç tutulan şirket ID\'leri</string>
+    <string name="collections_editor_tmdb_without_companies">Hariç tutulan şirket ID'leri</string>
     <string name="collections_editor_tmdb_without_companies_helper">Bu TMDB şirket numaralarıyla ilişkili yapımları hariç tutun.</string>
     <string name="collections_editor_tmdb_without_companies_placeholder">420</string>
     <string name="collections_editor_tmdb_without_watch_providers">Hariç tutulan platform kimlikleri</string>

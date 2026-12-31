@@ -164,8 +164,8 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 if (event.type != KeyEventType.KeyDown || playerControlsLocked) return@onKeyEvent false
                 when {
                     event.key == Key.Spacebar -> togglePlayback()
-                    event.key == Key.DirectionLeft && playbackGesturesEnabled -> seekBy(-10_000L)
-                    event.key == Key.DirectionRight && playbackGesturesEnabled -> seekBy(10_000L)
+                    event.key == Key.DirectionLeft && playbackGesturesEnabled -> seekBy(-AluvioPlayback.seekStepMs)
+                    event.key == Key.DirectionRight && playbackGesturesEnabled -> seekBy(AluvioPlayback.seekStepMs)
                     event.key == Key.DirectionUp -> changeVolumeBy(PlayerKeyVolumeStep)
                     event.key == Key.DirectionDown -> changeVolumeBy(-PlayerKeyVolumeStep)
                     else -> return@onKeyEvent false
@@ -446,8 +446,8 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             },
             partyActive = partyActive,
             onTogglePlayback = { togglePlayback() },
-            onSeekBack = { seekBy(-10_000L) },
-            onSeekForward = { seekBy(10_000L) },
+            onSeekBack = { seekBy(-AluvioPlayback.seekStepMs) },
+            onSeekForward = { seekBy(AluvioPlayback.seekStepMs) },
             onResizeModeClick = { cycleResizeMode() },
             onSpeedClick = { cyclePlaybackSpeed() },
             onSubtitleClick = {

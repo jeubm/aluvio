@@ -1,5 +1,6 @@
 package com.nuvio.app.features.party.salas
 
+import com.nuvio.app.features.media.MediaPages
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -145,6 +146,10 @@ internal fun ColumnScope.SalaQueueTab(state: SalaState, room: SalaSnapshot) {
         Text(stringResource(Res.string.sala_search_action))
     }
     if (searching) SalaQueueSearchDialog { searching = false }
+    if (MediaPages.content != null) Row(Modifier.padding(horizontal = 8.dp)) {
+        TextButton(onClick = { SalaActions.browseFor(video = false) }) { Text(stringResource(Res.string.sala_add_song)) }
+        TextButton(onClick = { SalaActions.browseFor(video = true) }) { Text(stringResource(Res.string.sala_add_youtube)) }
+    }
     Row(SALA_ROW, verticalAlignment = Alignment.CenterVertically) {
         NuvioInputField(link, { link = it }, stringResource(Res.string.sala_youtube_link), Modifier.weight(1f))
         IconButton(

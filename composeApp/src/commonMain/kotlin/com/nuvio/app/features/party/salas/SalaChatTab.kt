@@ -51,6 +51,7 @@ import com.nuvio.app.core.ui.NuvioInputField
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
+import kotlin.random.Random
 
 private val QUICK_REACTIONS = listOf("👍", "❤️", "😂", "😮", "😢", "🔥")
 private val QUICK_EMOJI = listOf("😀", "😂", "🥰", "😍", "😎", "😭", "😱", "🤔", "👍", "👏", "🙌", "❤️", "🔥", "🎉", "🍿", "😴")
@@ -106,6 +107,13 @@ internal fun ColumnScope.SalaChatTab(state: SalaState) {
     var showEmojiPicker by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val roomId = state.room?.roomId.orEmpty()
+    fun send(content: String, replyId: String? = null, nonce: String = "m${Random.nextLong().toULong()}") {
+        scope.launch {
+            if (SalaSession.sendChat(content, replyId, nonce) != null) SalaUi.failed = SalaFailedMessage(roomId, content, replyId, nonce)
+            SalaSession.setTyping(false)
+        }
+    }
     val members = state.room?.members.orEmpty()
     val query = mentionQuery(text)
 
@@ -221,7 +229,7 @@ internal fun ColumnScope.SalaChatTab(state: SalaState) {
                     name,
                     Modifier.size(64.dp).clickable {
                         picking = false
-                        scope.launch { SalaSession.sendChat(stickerMessage(name)) }
+                        send(stickerMessage(name))
                     },
                 )
             }
@@ -267,9 +275,25 @@ internal fun ColumnScope.SalaChatTab(state: SalaState) {
     ) {
         QUICK_REACTIONS.forEach { emoji ->
             FilledTonalButton(
-                onClick = { scope.launch { SalaSession.sendChat(emoji) } },
+                onClick = { send(emoji) },
                 contentPadding = PaddingValues(horizontal = 12.dp),
             ) { SalaText(emoji) }
+        }
+    }
+    SalaUi.failed?.takeIf { it.roomId == roomId }?.let { failed ->
+        Row(SALA_ROW, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(Res.string.sala_not_sent),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                SalaText(failed.text)
+            }
+            TextButton(onClick = { SalaUi.failed = null; send(failed.text, failed.replyId, failed.nonce) }) {
+                Text(stringResource(Res.string.sala_retry))
+            }
+            TextButton(onClick = { SalaUi.failed = null }) { Text(stringResource(Res.string.sala_cancel)) }
         }
     }
     Row(SALA_ROW, verticalAlignment = Alignment.CenterVertically) {
@@ -291,20 +315,11 @@ internal fun ColumnScope.SalaChatTab(state: SalaState) {
         } else IconButton(
             enabled = text.isNotBlank(),
             onClick = {
-                val sending = text
-                val reply = replyTo
+                send(text, replyTo?.id)
                 text = ""
                 replyTo = null
                 picking = false
                 showEmojiPicker = false
-                scope.launch {
-                    // Give the text back if it did not go out.
-                    if (SalaSession.sendChat(sending, reply?.id) != null && text.isEmpty()) {
-                        text = sending
-                        replyTo = reply
-                    }
-                    SalaSession.setTyping(false)
-                }
             },
         ) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(Res.string.sala_send)) }
     }

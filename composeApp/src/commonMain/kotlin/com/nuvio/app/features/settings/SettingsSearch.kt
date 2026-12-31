@@ -277,6 +277,12 @@ internal fun settingsSearchEntries(
         description = stringResource(Res.string.compose_settings_root_integrations_description),
     )
     addPage(
+        page = SettingsPage.LocalBackup,
+        key = "backup",
+        title = stringResource(Res.string.compose_settings_page_backup),
+        description = stringResource(Res.string.compose_settings_root_backup_description),
+    )
+    addPage(
         page = SettingsPage.Notifications,
         key = "notifications",
         title = notificationsPage,
@@ -378,6 +384,30 @@ internal fun settingsSearchEntries(
         title = stringResource(Res.string.settings_appearance_section_theme),
         pageLabel = appearancePage,
         section = stringResource(Res.string.settings_appearance_section_theme),
+    )
+    addRow(
+        page = SettingsPage.Appearance,
+        key = "gradient-background",
+        title = stringResource(Res.string.settings_appearance_gradient_background),
+        description = stringResource(Res.string.settings_appearance_gradient_description),
+        pageLabel = appearancePage,
+        section = stringResource(Res.string.settings_appearance_section_display),
+    )
+    addRow(
+        page = SettingsPage.Playback,
+        key = "seek-seconds",
+        title = stringResource(Res.string.settings_seek_seconds),
+        description = stringResource(Res.string.settings_seek_seconds_description),
+        pageLabel = playbackPage,
+        section = playbackPage,
+    )
+    addRow(
+        page = SettingsPage.Playback,
+        key = "show-end-time",
+        title = stringResource(Res.string.settings_show_end_time),
+        description = stringResource(Res.string.settings_show_end_time_description),
+        pageLabel = playbackPage,
+        section = playbackPage,
     )
     addRow(
         page = SettingsPage.Appearance,

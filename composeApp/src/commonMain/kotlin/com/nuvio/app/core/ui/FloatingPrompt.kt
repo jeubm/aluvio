@@ -1,5 +1,7 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
@@ -166,11 +168,13 @@ fun NuvioFloatingPrompt(
             contentAlignment = Alignment.BottomCenter,
         ) {
             Surface(
-                modifier = Modifier.onSizeChanged { promptHeightPx = it.height },
+                modifier = Modifier.onSizeChanged { promptHeightPx = it.height }
+                    .shadow(tokens.elevation.modal, tokens.shapes.card)
+                    .nuvioPanel(tokens.shapes.card, tokens.colors.surfacePopover),
                 shape = tokens.shapes.card,
-                color = tokens.colors.surfacePopover,
+                color = Color.Transparent,
+                contentColor = tokens.colors.textPrimary,
                 tonalElevation = tokens.elevation.playerControls,
-                shadowElevation = tokens.elevation.modal,
             ) {
                 Column(
                     modifier = Modifier.padding(tokens.spacing.cardPaddingCompact),

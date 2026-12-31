@@ -1,5 +1,7 @@
 package com.nuvio.app.features.settings
 
+import androidx.compose.ui.graphics.Color
+import com.nuvio.app.core.ui.nuvioPanel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -125,9 +127,10 @@ private fun MdbListLibraryListsDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = tokens.components.dialogMaxWidth),
+                .widthIn(max = tokens.components.dialogMaxWidth)
+                .nuvioPanel(tokens.shapes.dialog, tokens.colors.surfaceDialog),
             shape = tokens.shapes.dialog,
-            color = tokens.colors.surfaceDialog,
+            color = Color.Transparent,
             border = BorderStroke(tokens.borders.thin, SurfaceEdge),
         ) {
             MdbListLibraryListsContent(

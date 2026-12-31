@@ -8,6 +8,25 @@
 
 package com.nuvio.mobilemedia
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.AddCircleOutline
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Schedule
 import com.nuvio.mobilemedia.music.MusicRuntime
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
@@ -213,36 +232,60 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
             val item = m.item
             var name by remember(item) { mutableStateOf("") }
             var deleting by remember(item) { mutableStateOf(false) }
-            AlertDialog(onDismissRequest = feed::closeMenu, title = { Text(item.title, maxLines = 2) },
-                confirmButton = { TextButton(onClick = feed::closeMenu) { Text("Done") } },
-                text = {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
+            val shape = RoundedCornerShape(28.dp)
+            Dialog(onDismissRequest = feed::closeMenu) {
+                Surface(Modifier.fillMaxWidth().appPanel(shape), shape, Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))) {
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(14.dp)) {
+                        Row(Modifier.padding(4.dp, 2.dp, 4.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            item.videoId?.let { id ->
+                                AsyncImage("https://i.ytimg.com/vi/$id/mqdefault.jpg", null,
+                                    Modifier.padding(end = 12.dp).size(86.dp, 50.dp).clip(RoundedCornerShape(10.dp)),
+                                    contentScale = ContentScale.Crop)
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                item.author?.trim()?.trimEnd('•', ' ')?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1) }
+                            }
+                        }
                         if (m.busy || m.loadingPlaylists || m.loadingChannel) LinearProgressIndicator()
                         m.message?.let { Text(it) }
                         item.videoId?.takeIf { item.kind == YtKind.VIDEO }?.let { id ->
                             if (!item.isLive && YouTubeSettings.videoPreviews(app)) MutedPreview(item, feed)
-                            ClipActions(id, item.title, item.author.orEmpty(), item.isLive, save, download)
+                            ClipActions(id, item.title, item.author.orEmpty(), item.isLive, save, download, feed::closeMenu)
+                            GroupWatch.share?.let { share ->
+                                val inRoom by GroupWatch.inRoom.collectAsState()
+                                val thumbnail = "https://i.ytimg.com/vi/$id/hqdefault.jpg"
+                                PanelRow(Icons.Rounded.PlaylistAdd, stringResource(if (inRoom) R.string.room_add else R.string.room_watch_together)) {
+                                    feed.closeMenu(); share(id, item.title, thumbnail, false, null)
+                                }
+                                if (inRoom) PanelRow(Icons.Rounded.PlayArrow, stringResource(R.string.room_play_now)) {
+                                    feed.closeMenu(); share(id, item.title, thumbnail, true, null)
+                                }
+                            }
                         }
                         item.channelId?.let { id ->
-                            Choice("View channel") { feed.closeMenu(); feed.openChannel(id, item.author ?: item.title) }
-                            if (m.subscribed != null) Choice(if (m.subscribed) "Unsubscribe" else "Subscribe") { feed.menuToggleSubscribe() }
-                            Choice("Hide channel") { feed.menuBlockChannel() }
+                            PanelRow(Icons.Rounded.Person, stringResource(R.string.media_view_channel)) { feed.closeMenu(); feed.openChannel(id, item.author ?: item.title) }
+                            if (m.subscribed != null) PanelRow(Icons.Rounded.Notifications, stringResource(if (m.subscribed) R.string.media_unsubscribe else R.string.media_subscribe)) { feed.menuToggleSubscribe() }
+                            PanelRow(Icons.Rounded.VisibilityOff, stringResource(R.string.media_hide_channel)) { feed.menuBlockChannel() }
                         }
                         if (item.kind == YtKind.PLAYLIST) {
-                            Choice(if (m.pinned) "Unpin" else "Pin playlist") { feed.menuTogglePinned() }
-                            if (m.signedIn) Choice(if (deleting) "Confirm delete" else "Delete playlist") {
+                            PanelRow(Icons.Rounded.PushPin, stringResource(if (m.pinned) R.string.media_unpin else R.string.media_pin_playlist)) { feed.menuTogglePinned() }
+                            if (m.signedIn) PanelRow(Icons.Rounded.Delete, stringResource(if (deleting) R.string.media_confirm_delete else R.string.media_delete_playlist)) {
                                 if (deleting) feed.menuDeletePlaylist() else deleting = true
                             }
                         }
                         if (m.signedIn) {
-                            Choice("Not interested") { feed.menuNotInterested() }
-                            m.playlists?.forEach { row -> Choice(row.title, row.contains) { feed.menuTogglePlaylist(row) } }
+                            PanelRow(Icons.Rounded.Block, stringResource(R.string.media_not_interested)) { feed.menuNotInterested() }
+                            m.playlists?.forEach { row -> PanelRow(if (row.contains) Icons.Rounded.CheckCircle else Icons.Rounded.AddCircleOutline, row.title) { feed.menuTogglePlaylist(row) } }
                             if (m.playlists != null) SearchBox(name, "New playlist", { name = it }, "Create") {
                                 if (name.isNotBlank()) { feed.menuCreatePlaylist(name.trim()); name = "" }
                             }
                         }
                     }
-                })
+                }
+            }
         }
     }
 
@@ -255,11 +298,31 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
 }
 
 @Composable
-internal fun ClipActions(id: String, title: String, channel: String, live: Boolean, save: SaveClip?, download: Download?) {
-    if (save != null || download != null) Strip {
-        if (!live && download != null) Choice("Download") { download(id, title, channel) }
-        if (save != null) Choice("Save") { save("saved", id, title, channel) }
-        if (save != null) Choice("Watch later") { save("later", id, title, channel) }
+internal fun ClipActions(id: String, title: String, channel: String, live: Boolean, save: SaveClip?, download: Download?,
+                         close: () -> Unit) {
+    // The app's confirmation shows under this menu, so the menu closes first.
+    if (save != null || download != null) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
+        if (!live && download != null) PanelTile(Icons.Rounded.Download, stringResource(R.string.media_download)) { close(); download(id, title, channel) }
+        if (save != null) PanelTile(Icons.Rounded.BookmarkBorder, stringResource(R.string.media_save)) { close(); save("saved", id, title, channel) }
+        if (save != null) PanelTile(Icons.Rounded.Schedule, stringResource(R.string.media_watch_later)) { close(); save("later", id, title, channel) }
+    }
+}
+
+@Composable
+private fun RowScope.PanelTile(icon: ImageVector, label: String, action: () -> Unit) {
+    Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f))
+        .clickable(onClick = action).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, null)
+        Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+    }
+}
+
+@Composable
+private fun PanelRow(icon: ImageVector, label: String, action: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = action).padding(12.dp, 13.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.padding(end = 14.dp))
+        Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

@@ -45,6 +45,8 @@ object MobileMedia {
     /** Fixed playback stage, HTTP code and timing only. Never include URLs or account data. */
     @Volatile var report: (String) -> Unit = {}
     var beforeMusic: () -> Unit = {}
+    /** The "Only on Wi-Fi" download switch. */
+    fun downloadsNeedWifi(context: Context) = SharedDownloadRules.wifiOnly(context)
     /** The app's download folder (a picked folder's address), for Music's "Save songs to › With your other downloads". */
     @Volatile var downloadsFolder: () -> String? = { null }
     /** Where the phone's own music page opens when Music › Local sends you there (navidrome, webdav, queues); read once. */
@@ -76,6 +78,16 @@ object MobileMedia {
 
     fun checkProfile(context: Context, profile: Int, enabled: Boolean) {
         if (!enabled || music?.id != profile) closeMusic(context)
+    }
+
+    suspend fun forgetAccount(context: Context) {
+        withContext(Dispatchers.Main.immediate) {
+            closeMusic(context)
+            dropVideoPage()
+        }
+        withContext(Dispatchers.IO) {
+            switching.withLock { MediaProfileCleanup(context.applicationContext).forgetAccount() }
+        }
     }
 
     suspend fun forget(context: Context, profile: Int) {
@@ -133,7 +145,7 @@ object MobileMedia {
             else { YouTubeAccountScopes.open(app, profile, key); true }
         }
         try {
-            VideoDownloadLookup.find(app, videoId, refused) { job.ensureActive() }
+            VideoDownloadLookup.find(app, profile, videoId, refused) { job.ensureActive() }
         } finally {
             if (opened) withContext(NonCancellable) {
                 switching.withLock { YouTubeAccountScopes.leaveVideos(app, profile, key) }
@@ -201,6 +213,9 @@ object MobileMedia {
         val ui = owner.ui
         ui.inline = onBack == null
         ui.personalAvailable = personal != null
+        // A video picked from the saved list opens on the online page.
+        val requested by GroupWatch.open.collectAsState()
+        LaunchedEffect(requested) { if (video && requested != null) online = true }
         // The heading: the page's name and its icons, or the page opened from them with a back arrow.
         val panelTitle = when (ui.panel) {
             "Account" -> stringResource(R.string.media_account)
@@ -212,6 +227,7 @@ object MobileMedia {
             "Drive" -> "Google Drive"
             else -> null
         }
+        var started by remember(owner) { mutableStateOf<Boolean?>(null) }
         if (ui.watching && online) {
             // A video is playing: no heading or tabs over it.
         } else if (panelTitle != null) {
@@ -221,9 +237,6 @@ object MobileMedia {
                 MediaIconButton(MediaIcons.Search, stringResource(R.string.media_search)) {
                     online = true; ui.personal = null
                     if (video) ui.searchOpen = !ui.searchOpen else ui.musicTab = MusicTab.SEARCH
-                }
-                if (!video) MediaIconButton(MediaIcons.Party, stringResource(R.string.media_party)) {
-                    online = true; ui.personal = null; ui.panel = "Party"
                 }
                 MediaIconButton(MediaIcons.Account, stringResource(R.string.media_account)) {
                     online = true; ui.personal = null; ui.panel = "Account"
@@ -236,7 +249,8 @@ object MobileMedia {
             val local = stringResource(if (video) R.string.media_saved else R.string.media_on_this_phone)
             MediaTabRow {
                 if (video) {
-                    val tabs = remember { YouTubeSettings.visibleTabs(app) }
+                    // Read again once the account is open: before that the settings file is a placeholder.
+                    val tabs = remember(started) { YouTubeSettings.visibleTabs(app) }
                     val current = ui.videoTab ?: tabs.firstOrNull()
                     tabs.forEach { tab ->
                         MediaChip(stringResource(tab.titleRes), online && current == tab && !ui.searchOpen) {
@@ -261,7 +275,6 @@ object MobileMedia {
             personal()
             return
         }
-        var started by remember(owner) { mutableStateOf<Boolean?>(null) }
         val keepPlaying by rememberUpdatedState(whileBrowsing)
         DisposableEffect(owner) {
             onDispose {

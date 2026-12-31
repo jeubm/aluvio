@@ -217,6 +217,11 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
     fun finished(videoId: String): SongFile? =
         _files.value.firstOrNull { it.videoId == videoId && it.status == MusicDownloadStatus.COMPLETE && it.uri != null }
 
+    /** [finished], unless the file was deleted outside the app: then the song streams again. */
+    fun playable(videoId: String): SongFile? = finished(videoId)?.takeIf { file ->
+        app?.let { exists(it, Uri.parse(file.uri)) } ?: true
+    }
+
     /** Moves finished songs' files into [to]; the folder for new downloads doesn't change. */
     fun move(videoIds: Collection<String>, to: SongFolder) {
         val c = app ?: return
@@ -316,8 +321,10 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
             var entry = current() ?: return
             var name = entry.name?.takeIf { entry.extension == source.extension } ?: fileName(entry.song, source.extension)
             // A part from before stays only if it's the same file (same kind and size); otherwise start over.
-            val fresh = entry.uri == null || entry.bytes <= 0L || entry.extension != source.extension ||
-                (source.bytes > 0L && entry.total > 0L && entry.total != source.bytes) || !exists(c, Uri.parse(entry.uri))
+            val onDisk = entry.uri?.let { length(c, Uri.parse(it)) } ?: -1L
+            val fresh = onDisk <= 0L || entry.extension != source.extension ||
+                (entry.total > 0L && onDisk > entry.total) ||
+                (source.bytes > 0L && entry.total > 0L && entry.total != source.bytes)
             if (fresh) {
                 entry.uri?.let { deleteFile(c, Uri.parse(it)) }
                 val part = create(c, _folder.value, name, mimeOf(source.extension), part = true, id = videoId)
@@ -325,7 +332,7 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
                 entry = current() ?: return
             }
             var target = Uri.parse(entry.uri)
-            var bytes = entry.bytes
+            var bytes = if (fresh) 0L else onDisk
             var total = source.bytes
             // YouTube clients whose link was refused; each refusal tries the next client, up to MAX_REFUSED.
             val refused = mutableSetOf<String>()
@@ -512,6 +519,12 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
         if (uri.scheme == "file") File(checkNotNull(uri.path)).isFile
         else c.contentResolver.openFileDescriptor(uri, "r")?.use { true } ?: false
     }.getOrDefault(false)
+
+    /** -1 when the file is gone or its size is unknown. */
+    private fun length(c: Context, uri: Uri): Long = runCatching {
+        if (uri.scheme == "file") File(checkNotNull(uri.path)).takeIf { it.isFile }?.length() ?: -1L
+        else c.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1L
+    }.getOrDefault(-1L)
 
     private fun deleteFile(c: Context, uri: Uri) {
         runCatching {

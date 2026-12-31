@@ -1,5 +1,6 @@
 package com.nuvio.app.features.party.salas
 
+import com.nuvio.app.features.party.PartyChat
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.clickable
@@ -80,6 +81,7 @@ import com.nuvio.app.core.ui.ResizeForKeyboard
 import com.nuvio.app.core.ui.SalaPalette
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioAmbientBackground
+import com.nuvio.app.core.ui.nuvioPanelBackground
 import com.nuvio.app.features.party.PartyMedia
 import com.nuvio.app.features.party.formatPartyCode
 import kotlinx.coroutines.delay
@@ -89,6 +91,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
+import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 
 internal val SALA_ROW = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
 
@@ -127,9 +130,14 @@ fun SalaScreen(initialCode: String, onBack: () -> Unit, onWatch: (PartyMedia) ->
 /** The room opens at once; this stands in while the server creates it. */
 @Composable
 private fun CreatingRoom(candidate: SalaCandidate, onBack: () -> Unit) {
-    Box(Modifier.statusBarsPadding().fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
+    val image = candidate.meta?.background ?: candidate.meta?.poster
+    val empty = MaterialTheme.colorScheme.surfaceVariant
+    Box(
+        Modifier.statusBarsPadding().fillMaxWidth().aspectRatio(16f / 9f)
+            .then(if (image == null) Modifier.nuvioPanelBackground(empty) else Modifier.background(Color.Black)),
+    ) {
         AsyncImage(
-            model = candidate.meta?.background ?: candidate.meta?.poster,
+            model = image,
             contentDescription = null,
             modifier = Modifier.fillMaxSize().alpha(0.5f),
             contentScale = ContentScale.Crop,
@@ -142,7 +150,8 @@ private fun CreatingRoom(candidate: SalaCandidate, onBack: () -> Unit) {
             Text(stringResource(Res.string.sala_creating), Modifier.padding(top = 8.dp), color = Color.White)
         }
     }
-    Text(candidate.title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
+    // Outside the content colour provider below, so it would default to black.
+    Text(candidate.title, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleMedium)
 }
 
 /** The room in its own colors. [embedded] is the portrait player, which already shows the video. */
@@ -330,6 +339,7 @@ private fun Lobby(initialCode: String) {
         NuvioPrimaryButton(stringResource(Res.string.sala_join), enabled = !busy && code.length == 8) {
             enter { SalaSession.join(code, salaUserName(), salaUserAvatar()) }
         }
+        SalaFriendList(inviteCode = null)
         if (showDiary) SalaDiaryDialog { showDiary = false }
         TextButton(onClick = { showDiary = true }, enabled = !busy) {
             Text(stringResource(Res.string.sala_diary))
@@ -380,7 +390,7 @@ private fun ColumnScope.Room(
         Box {
             Box(
                 Modifier.fillMaxWidth().aspectRatio(16f / 9f)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .nuvioPanelBackground(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable {
                         val videoId = playing.videoId
                         if (playing.kind == "youtube" && videoId != null) onWatchVideo(videoId)
@@ -388,6 +398,10 @@ private fun ColumnScope.Room(
                     },
                 contentAlignment = Alignment.Center,
             ) {
+                // Under the image: it shows when the addon gives none, or it fails to load.
+                room.playback.meta?.title?.let {
+                    Text(it, Modifier.align(Alignment.BottomCenter).padding(16.dp), style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                }
                 if (image != null) {
                     AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
@@ -435,9 +449,19 @@ private fun ColumnScope.Room(
     val tab = SalaUi.tab
     val inCall = SalaVoice.state.collectAsStateWithLifecycle().value.joined
     if (!compact || inCall) SalaVoiceBar(room, state.memberId)
+    val lastChatId = state.chat.lastOrNull()?.id
+    LaunchedEffect(tab, lastChatId) {
+        if (tab == 0) {
+            // Empty, not null: a chat seen with nothing in it still counts what arrives later.
+            SalaUi.seenChatId = lastChatId.orEmpty()
+            // The player's badge counts the same messages.
+            PartyChat.markRead()
+        }
+    }
+    val unread = if (tab == 0) 0 else unreadChat(state.chat, SalaUi.seenChatId, state.memberId)
     TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
         listOf(
-            stringResource(Res.string.sala_tab_chat),
+            stringResource(Res.string.sala_tab_chat) + if (unread > 0) " ($unread)" else "",
             stringResource(Res.string.sala_tab_queue, room.queue.size),
             stringResource(Res.string.sala_tab_people, room.members.size),
         ).forEachIndexed { index, label ->
@@ -493,10 +517,15 @@ internal fun RoomNames(room: SalaSnapshot, onDone: () -> Unit) {
 /** Titles travel with what they name; the one playing has already left the queue. */
 internal fun SalaSnapshot.titleOf(media: SalaMedia): String =
     playback.meta?.title?.takeIf { it.isNotBlank() && media == playback.media }?.let { name ->
-        if (media.season != null && media.episode != null) "$name · T${media.season} E${media.episode}" else name
+        if (media.season != null && media.episode != null) "$name · ${localizedSeasonEpisodeCode(media.season, media.episode)}" else name
     }
         ?: queue.firstOrNull { it.media == media }?.let { item ->
             item.title?.takeIf { it.isNotBlank() } ?: item.meta?.title?.takeIf { it.isNotBlank() }
         }
         ?: media.videoId?.let { "YouTube · $it" }
         ?: media.contentId.orEmpty().substringAfter(':')
+
+/** Messages from others after [seen]. Nothing seen yet, or it left the history: no count rather than a wrong one. */
+internal fun unreadChat(chat: List<SalaChatMessage>, seen: String?, me: String?): Int =
+    if (seen == null || (seen.isNotEmpty() && chat.none { it.id == seen })) 0
+    else chat.takeLastWhile { it.id != seen }.count { it.memberId != me }
