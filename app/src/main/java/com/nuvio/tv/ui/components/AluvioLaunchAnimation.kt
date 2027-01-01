@@ -19,12 +19,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -52,9 +52,9 @@ import kotlinx.coroutines.flow.first
  * (MEZCLA dur=3.4; perro=140; letra=44; sep=14; grosor=8; aire=0.7); el dibujo está en
  * las coordenadas de 432 del logo.
  *
- * 1. Se abren los ojos solos.
- * 2. Las piezas entran, cada una por su lado, y forman el perrito vacío.
- * 3. Un líquido dorado lo llena y aparecen los colores reales.
+ * 1. Entra la cabeza y ahí abre los ojos.
+ * 2. Las piezas entran, cada una por su lado, y forman la perrita en tonos mostaza.
+ * 3. Un líquido dorado lo llena y aparecen los colores reales (`maquetas/splash24.py`, tonos mostaza).
  * 4. Se aparta y las letras de "Aluvio" saltan una a una.
  * 5. Ladea la cabeza a la izquierda, parpadea dos veces y vuelve (`maquetas/splash17.py`).
  */
@@ -117,12 +117,7 @@ private val Mustard = Color(com.aluvio.AluvioColors.MUSTARD)
 private val Cream = Color(com.aluvio.AluvioColors.CREAM)
 private val Ink = Color(com.aluvio.AluvioColors.INK)
 private val Fur = Color(com.aluvio.AluvioColors.FUR)
-private val Hollow = Color(com.aluvio.AluvioColors.HOLLOW)
-private val Sun = Color(com.aluvio.AluvioColors.SUN)
-private val Gold = Color(com.aluvio.AluvioColors.GOLD)
-private val Orange = Color(com.aluvio.AluvioColors.ORANGE)
 private val CollarPink = Color(com.aluvio.AluvioColors.COLLAR_PINK)
-private val CollarLine = Color(com.aluvio.AluvioColors.COLLAR_LINE)
 private val Blush = Color(com.aluvio.AluvioColors.BLUSH)
 private val Cheek = Color(com.aluvio.AluvioColors.CHEEK)
 private val Brow = Color(com.aluvio.AluvioColors.BROW)
@@ -132,11 +127,10 @@ private val Tongue = Color(com.aluvio.AluvioColors.TONGUE)
 private val TongueLine = Color(com.aluvio.AluvioColors.TONGUE_LINE)
 private val TagGold = Color(com.aluvio.AluvioColors.TAG_GOLD)
 private val RingGold = Color(com.aluvio.AluvioColors.RING_GOLD)
-private val Glow = Brush.linearGradient(
-    colors = listOf(Sun, Gold, Orange),
-    start = Offset(90f / ART, 60f / ART),
-    end = Offset(340f / ART, 300f / ART)
-)
+
+private fun toned(tones: LongArray): (Color) -> Color = { Color(com.aluvio.tone(it.toArgb(), tones)) }
+private val mustard = toned(com.aluvio.AluvioColors.MUSTARD_TONES)
+private val gold = toned(com.aluvio.AluvioColors.GOLD_TONES)
 
 private fun line(width: Float) = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
@@ -148,7 +142,6 @@ private val SmileStroke = line(15f)
 private val TongueStroke = line(10f)
 private val TongueCrease = line(5f)
 private val IrisStroke = line(6f)
-private val EyeRingStroke = line(9f)
 
 private fun DrawScope.drawLockup(
     t: Float,
@@ -200,10 +193,16 @@ private fun DrawScope.drawMascot(t: Float, paths: AluvioMascotPaths) {
     val swing = landing + segment(ms, 3080f, END_MS.toFloat()).let { 14f * sin(it * PI.toFloat() * 5f) * (1f - it) }
     val tilt = TILT_DEGREES * easeOutBack(segment(ms, 3030f, 3380f)) * (1f - easeOutBack(segment(ms, 3780f, 4130f)))
 
-    // El perrito vacío queda opaco debajo mientras entra el color real: sin transparencias dobles.
-    if (real < 1f) drawHollowMascot(t, paths, liquid, swing)
-    layer(real) { drawRealMascot(paths, swing, tilt) }
-    head(tilt) { drawEyes(t, liquid) }
+    // En tonos mostaza hasta que sube el dorado; queda opaco debajo mientras entra el color real.
+    if (real < 1f) {
+        drawDog(t, paths, swing, tilt, mustard)
+        if (liquid > 0f) {
+            val level = (350f - 330f * liquid) / ART - 40f
+            val drift = ((t * 520f) % 160f - 160f) / ART
+            clipPath(wave(drift, level)) { drawDog(t, paths, swing, tilt, gold) }
+        }
+    }
+    layer(real) { drawDog(t, paths, swing, tilt) { it } }
 }
 
 /** La cabeza gira y baja un poco, para no separarse del collar. */
@@ -211,100 +210,78 @@ private fun DrawScope.head(tilt: Float, draw: DrawScope.() -> Unit) {
     translate(0f, 0.5f * abs(tilt)) { rotate(tilt, pivot = Neck, block = draw) }
 }
 
-private fun DrawScope.drawHollowMascot(t: Float, paths: AluvioMascotPaths, liquid: Float, swing: Float) {
-    val level = (350f - 330f * liquid) / ART - 40f
-    val drift = ((t * 520f) % 160f - 160f) / ART
-
-    fun vessel(shape: Path, border: Color?, fixedLiquid: Color? = null, edge: Path = shape) {
-        drawPath(shape, Hollow)
-        if (liquid > 0f) {
-            clipPath(shape) {
-                drawPath(wave(drift, level - 22f / ART), fixedLiquid ?: Sun, alpha = 0.6f)
-                if (fixedLiquid != null) {
-                    drawPath(wave(drift, level), fixedLiquid)
-                } else {
-                    drawPath(wave(drift, level), Glow)
+/** La perrita entera; cada pieza entra a su tiempo y [paint] decide con qué tono se ve. */
+private fun DrawScope.drawDog(
+    t: Float,
+    paths: AluvioMascotPaths,
+    swing: Float,
+    tilt: Float,
+    paint: (Color) -> Color
+) {
+    val ink = paint(Ink)
+    entering(t, 0.24f, dx = -70f, dy = 0f) {
+        drawPath(paths.collar, paint(CollarPink))
+        drawPath(paths.collar, ink, style = CollarStroke)
+    }
+    head(tilt) {
+        if (t > 0.01f) {
+            layer(segment(t, 0.01f, 0.08f)) {
+                translate(0f, 45f / ART * (1f - easeOutCubic(segment(t, 0.01f, 0.13f)))) {
+                    paths.ears.forEach {
+                        drawPath(it, paint(Fur))
+                        drawPath(it, ink, style = Outline)
+                    }
+                    drawPath(paths.head, paint(Fur))
+                    drawPath(paths.headEdge, ink, style = Outline)
+                    drawPath(paths.tufts, ink, style = TuftStroke)
+                    drawPath(paths.cheeks, paint(Cheek))
+                    drawPath(paths.blush, paint(Blush), style = BlushStroke)
                 }
             }
         }
-        if (border != null) drawPath(edge, border, style = Outline) else drawPath(edge, Glow, style = Outline)
-        drawPath(edge, Ink, alpha = liquid, style = Outline)
-    }
-
-    val detail = if (liquid > 0.6f) Ink else Orange
-    entering(t, 0.24f, dx = -70f, dy = 0f) { vessel(paths.collar, CollarLine, CollarPink) }
-    if (t > 0.13f) {
-        layer(segment(t, 0.13f, 0.20f)) {
-            translate(0f, 45f / ART * (1f - easeOutCubic(segment(t, 0.13f, 0.25f)))) {
-                paths.ears.forEach { vessel(it, border = null) }
-                vessel(paths.head, border = null, edge = paths.headEdge)
-                drawPath(paths.tufts, detail, style = TuftStroke)
-            }
+        entering(t, 0.29f, dx = 0f, dy = -22f) { drawPath(paths.brows, paint(Brow)) }
+        entering(t, 0.33f, dx = 0f, dy = 26f) {
+            drawPath(paths.nose, ink)
+            drawPath(paths.tongue, paint(Tongue))
+            drawPath(paths.tongue, ink, style = TongueStroke)
+            drawPath(paths.tongueCrease, paint(TongueLine), style = TongueCrease)
+            drawPath(paths.smile, ink, style = SmileStroke)
         }
-    }
-    entering(t, 0.29f, dx = 0f, dy = -22f) { drawPath(paths.brows, Brow) }
-    entering(t, 0.33f, dx = 0f, dy = 26f) {
-        drawPath(paths.nose, detail)
-        drawPath(paths.smile, detail, style = SmileStroke)
+        drawEyes(t, paint)
     }
     entering(t, 0.38f, dx = 0f, dy = 80f) {
-        rotate(swing, pivot = Hang) { vessel(paths.bone, Color.White, TagGold) }
-    }
-}
-
-private fun DrawScope.drawRealMascot(paths: AluvioMascotPaths, swing: Float, tilt: Float) {
-    drawPath(paths.collar, CollarPink)
-    drawPath(paths.collar, Ink, style = CollarStroke)
-    head(tilt) {
-        paths.ears.forEach {
-            drawPath(it, Fur)
-            drawPath(it, Ink, style = Outline)
+        rotate(swing, pivot = Hang) {
+            val ring = Offset(309f, 472f)
+            val ringSize = Size(22f, 36f)
+            val corner = CornerRadius(11f, 11f)
+            drawRoundRect(paint(RingGold), ring, ringSize, corner)
+            drawRoundRect(ink, ring, ringSize, corner, style = TongueStroke)
+            drawPath(paths.bone, paint(TagGold))
+            drawPath(paths.bone, ink, style = BlushStroke)
         }
-        drawPath(paths.head, Fur)
-        drawPath(paths.headEdge, Ink, style = Outline)
-        drawPath(paths.tufts, Ink, style = TuftStroke)
-        drawPath(paths.cheeks, Cheek)
-        drawPath(paths.blush, Blush, style = BlushStroke)
-        drawPath(paths.brows, Brow)
-        drawPath(paths.nose, Ink)
-        drawPath(paths.tongue, Tongue)
-        drawPath(paths.tongue, Ink, style = TongueStroke)
-        drawPath(paths.tongueCrease, TongueLine, style = TongueCrease)
-        drawPath(paths.smile, Ink, style = SmileStroke)
-    }
-    rotate(swing, pivot = Hang) {
-        val ring = Offset(309f, 472f)
-        val ringSize = Size(22f, 36f)
-        val corner = CornerRadius(11f, 11f)
-        drawRoundRect(RingGold, ring, ringSize, corner)
-        drawRoundRect(Ink, ring, ringSize, corner, style = TongueStroke)
-        drawPath(paths.bone, TagGold)
-        drawPath(paths.bone, Ink, style = BlushStroke)
     }
 }
 
-private fun DrawScope.drawEyes(t: Float, liquid: Float) {
-    // Start-up can hold the first frame: draw nothing rather than two flat slivers.
-    if (t <= 0.02f) return
+private fun DrawScope.drawEyes(t: Float, paint: (Color) -> Color) {
+    // Los ojos llegan con la cabeza ya puesta, nunca solos.
+    if (t <= 0.06f) return
     val ms = t * DURATION_MS
     val blink = (1f - sin(PI.toFloat() * segment(ms, 3330f, 3530f))) *
         (1f - sin(PI.toFloat() * segment(ms, 3560f, 3760f)))
-    val open = (easeOutCubic(segment(t, 0.01f, 0.08f)) * blink).coerceAtLeast(0.08f)
+    val open = (easeOutCubic(segment(t, 0.09f, 0.16f)) * blink).coerceAtLeast(0.08f)
     EyeCenters.forEachIndexed { index, eye ->
         val side = if (index == 0) -1f else 1f // los dos ojos se miran
         scale(scaleX = 1f, scaleY = open, pivot = eye) {
-            drawCircle(Ink, radius = 32.5f, center = eye)
+            drawCircle(paint(Ink), radius = 32.5f, center = eye)
             drawPath(
                 Path().apply {
                     moveTo(eye.x + side * 23f, eye.y + 6f)
                     quadraticTo(eye.x + side * 18f, eye.y + 26f, eye.x - side * 4f, eye.y + 23f)
                 },
-                Iris,
+                paint(Iris),
                 style = IrisStroke
             )
-            drawCircle(Spark, radius = 9.5f, center = Offset(eye.x - side * 9f, eye.y - 11f))
-            // Sin aro, los ojos no se ven antes de llenarse.
-            drawCircle(Sun, radius = 32.5f, center = eye, alpha = 1f - liquid, style = EyeRingStroke)
+            drawCircle(paint(Spark), radius = 9.5f, center = Offset(eye.x - side * 9f, eye.y - 11f))
         }
     }
 }
