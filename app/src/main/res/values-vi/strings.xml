@@ -414,6 +414,12 @@
     <string name="appearance_app_icon_rose_gold">Vàng Hồng</string>
     <string name="appearance_app_icon_copper">Đồng</string>
     <string name="appearance_app_icon_graphite">Than chì</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
     <string name="settings_style_classic">Mặc định</string>
     <string name="settings_style_classic_desc">Bố cục tiêu chuẩn với các thẻ</string>
     <string name="settings_style_zen">Tối giản</string>

@@ -198,13 +198,13 @@ internal fun SalaWatchDialog(media: PartyMedia, onClose: () -> Unit) {
             party == null -> SettingsActionRow(
                 title = stringResource(R.string.sala_watch_create), subtitle = null,
                 modifier = Modifier.focusRequester(first),
-                onClick = { send { repository.create(media) == null } },
+                onClick = { send { (repository.create(media) == null).also { if (it) { SalaOpen.watch.value = media; onClose() } } } },
             )
             party.canControl -> {
                 SettingsActionRow(
                     title = stringResource(R.string.sala_watch_now), subtitle = null,
                     modifier = Modifier.focusRequester(first),
-                    onClick = { send { SalaSession.load(shared, media.toSalaMeta()) == null } },
+                    onClick = { send { (SalaSession.load(shared, media.toSalaMeta()) == null).also { if (it) { SalaOpen.watch.value = media; onClose() } } } },
                 )
                 SettingsActionRow(
                     title = stringResource(R.string.sala_watch_queue), subtitle = null,
@@ -242,24 +242,33 @@ internal fun SalaVideoDialog(videoId: String, title: String, positionMs: () -> L
             busy = false
         }
     }
-    suspend fun load(): Boolean = SalaSession.load(shared, meta, positionMs(), playing = true) == null
+    // Once the video is shared, go to it with the room beside it.
+    suspend fun load(): Boolean = (SalaSession.load(shared, meta, positionMs(), playing = true) == null).also {
+        if (it) {
+            SalaOpen.panel = true
+            onPlay()
+            onClose()
+        }
+    }
 
     NuvioDialog(onDismiss = onClose, title = stringResource(R.string.sala_watch), subtitle = title) {
         when {
             party == null -> SettingsActionRow(
                 title = stringResource(R.string.sala_watch_create), subtitle = null,
                 modifier = Modifier.focusRequester(first),
-                onClick = { send(R.string.sala_watch_created) { repository.createEmpty() == null && load().also { if (it) onPlay() } } },
+                onClick = { send(R.string.sala_watch_created) { repository.createEmpty() == null && load() } },
             )
+            // Already shared: the only thing left is going to it.
             sharing -> SettingsActionRow(
-                title = stringResource(R.string.action_close), subtitle = null,
-                modifier = Modifier.focusRequester(first), onClick = onClose,
+                title = stringResource(R.string.sala_watch_now), subtitle = null,
+                modifier = Modifier.focusRequester(first),
+                onClick = { SalaOpen.panel = true; onPlay(); onClose() },
             )
             party.canControl -> {
                 SettingsActionRow(
                     title = stringResource(R.string.sala_watch_now), subtitle = null,
                     modifier = Modifier.focusRequester(first),
-                    onClick = { send(R.string.sala_watch_created) { load().also { if (it) onPlay() } } },
+                    onClick = { send(R.string.sala_watch_created) { load() } },
                 )
                 SettingsActionRow(
                     title = stringResource(R.string.sala_watch_queue), subtitle = null,

@@ -48,7 +48,7 @@ fun PartySettingsContent(
             if (party != null) {
                 SettingsActionRow(
                     title = party.media.displayTitle(),
-                    subtitle = stringResource(R.string.party_seats, party.members.size, party.maxMembers),
+                    subtitle = stringResource(R.string.party_seats, party.people.size, party.maxMembers),
                     value = formatPartyCode(party.code),
                     onClick = onOpen,
                     leadingIcon = Icons.Rounded.Groups,

@@ -39,4 +39,34 @@
         <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="launchAnimation">@raw/splash_graphite</item>
     </style>
+
+    <style name="Theme.MyApplication.Launcher.Jade">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="launchAnimation">@raw/splash</item>
+    </style>
+
+    <style name="Theme.MyApplication.Launcher.Crimson">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="launchAnimation">@raw/splash</item>
+    </style>
+
+    <style name="Theme.MyApplication.Launcher.Ocean">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="launchAnimation">@raw/splash</item>
+    </style>
+
+    <style name="Theme.MyApplication.Launcher.Violet">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="launchAnimation">@raw/splash</item>
+    </style>
+
+    <style name="Theme.MyApplication.Launcher.Amber">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="launchAnimation">@raw/splash</item>
+    </style>
+
+    <style name="Theme.MyApplication.Launcher.Rose">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="launchAnimation">@raw/splash</item>
+    </style>
 </resources>

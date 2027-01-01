@@ -85,14 +85,18 @@ internal fun AluvioLaunchAnimation(onFinished: () -> Unit, modifier: Modifier = 
     val paths = remember { AluvioMascotPaths() }
     val measurer = rememberTextMeasurer(cacheSize = 16) // palabra, letras y prefijos
     val textStyle = LocalTextStyle.current
+    // El fondo y los tonos siguen el color de acento del tema.
+    val accent = com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary
+    val before = remember(accent) { toned(com.aluvio.accentTones(accent.toArgb())) }
+    val ink = remember(accent) { Color(com.aluvio.inkOn(accent.toArgb())) }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Mustard)
+            .background(accent)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawLockup(progress.value, paths, measurer, textStyle)
+            drawLockup(progress.value, paths, measurer, textStyle, before, ink)
         }
     }
 }
@@ -113,8 +117,6 @@ private val Neck = Offset(320f, 270f) // what the head turns around
 private val Hang = Offset(320f, 490f) // de donde cuelga la placa
 private val EyeCenters = listOf(Offset(241f, 269f), Offset(399f, 269f))
 
-private val Mustard = Color(com.aluvio.AluvioColors.MUSTARD)
-private val Cream = Color(com.aluvio.AluvioColors.CREAM)
 private val Ink = Color(com.aluvio.AluvioColors.INK)
 private val Fur = Color(com.aluvio.AluvioColors.FUR)
 private val CollarPink = Color(com.aluvio.AluvioColors.COLLAR_PINK)
@@ -129,7 +131,6 @@ private val TagGold = Color(com.aluvio.AluvioColors.TAG_GOLD)
 private val RingGold = Color(com.aluvio.AluvioColors.RING_GOLD)
 
 private fun toned(tones: LongArray): (Color) -> Color = { Color(com.aluvio.tone(it.toArgb(), tones)) }
-private val mustard = toned(com.aluvio.AluvioColors.MUSTARD_TONES)
 private val gold = toned(com.aluvio.AluvioColors.GOLD_TONES)
 
 private fun line(width: Float) = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -147,14 +148,16 @@ private fun DrawScope.drawLockup(
     t: Float,
     paths: AluvioMascotPaths,
     measurer: TextMeasurer,
-    baseStyle: TextStyle
+    baseStyle: TextStyle,
+    before: (Color) -> Color,
+    ink: Color
 ) {
     val unit = 1.dp.toPx()
     val logoScale = MASCOT_DP * unit / 432f
     val scaleFactor = logoScale * ART
     // toSp() de un dp: la palabra no cambia con la letra grande del sistema y no se descuadra.
     val style = baseStyle.merge(
-        TextStyle(color = Cream, fontSize = WORD_DP.dp.toSp(), fontWeight = FontWeight.SemiBold)
+        TextStyle(color = ink, fontSize = WORD_DP.dp.toSp(), fontWeight = FontWeight.SemiBold)
     )
     val wordWidth = measurer.measure(WORD, style).size.width
     val mascotWidth = 252f * logoScale // lo que ocupa a la vista
@@ -165,7 +168,7 @@ private fun DrawScope.drawLockup(
         translate(x - Middle.x * scaleFactor, center.y - Middle.y * scaleFactor)
         scale(scaleFactor, scaleFactor, pivot = Offset.Zero)
     }) {
-        drawMascot(t, paths)
+        drawMascot(t, paths, before)
     }
 
     // La palabra empieza cuando el perrito ya se apartó.
@@ -174,17 +177,17 @@ private fun DrawScope.drawLockup(
         val p = segment(t, start, start + 0.11f)
         if (p <= 0f) return@forEachIndexed
         val letter = measurer.measure(ch.toString(), style)
-        val before = measurer.measure(WORD.take(index), style).size.width
+        val typed = measurer.measure(WORD.take(index), style).size.width
         val baseline = center.y + (WORD_DP * 0.34f - 18f * (1f - easeOutBack(p))) * unit
         drawText(
             textLayoutResult = letter,
-            topLeft = Offset(left + mascotWidth + GAP_DP * unit + before, baseline - letter.firstBaseline),
+            topLeft = Offset(left + mascotWidth + GAP_DP * unit + typed, baseline - letter.firstBaseline),
             alpha = (p * 2f).coerceAtMost(1f)
         )
     }
 }
 
-private fun DrawScope.drawMascot(t: Float, paths: AluvioMascotPaths) {
+private fun DrawScope.drawMascot(t: Float, paths: AluvioMascotPaths, before: (Color) -> Color) {
     val liquid = easeInOutCubic(segment(t, 0.54f, 0.70f))
     val real = easeInOutCubic(segment(t, 0.71f, 0.79f))
     val ms = t * DURATION_MS
@@ -195,7 +198,7 @@ private fun DrawScope.drawMascot(t: Float, paths: AluvioMascotPaths) {
 
     // En tonos mostaza hasta que sube el dorado; queda opaco debajo mientras entra el color real.
     if (real < 1f) {
-        drawDog(t, paths, swing, tilt, mustard)
+        drawDog(t, paths, swing, tilt, before)
         if (liquid > 0f) {
             val level = (350f - 330f * liquid) / ART - 40f
             val drift = ((t * 520f) % 160f - 160f) / ART

@@ -122,7 +122,7 @@ internal fun MembersSection(
     modifier: Modifier = Modifier,
     selfBehindMs: Long? = null,
 ) {
-    val initialIds = remember { party.members.map { it.id }.toSet() }
+    val initialIds = remember { party.people.map { it.id }.toSet() }
     var memberToRemove by remember { mutableStateOf<PartyMember?>(null) }
     var memberMenu by remember { mutableStateOf<PartyMember?>(null) }
     var inviting by remember { mutableStateOf(false) }
@@ -134,14 +134,14 @@ internal fun MembersSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.party_seats, party.members.size, party.maxMembers),
+                text = stringResource(R.string.party_seats, party.people.size, party.maxMembers),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge,
                 color = NuvioTheme.colors.TextTertiary,
             )
-            SeatDots(filled = party.members.size, total = party.maxMembers)
+            SeatDots(filled = party.people.size, total = party.maxMembers)
         }
-        party.members.forEach { member ->
+        party.people.forEach { member ->
             key(member.id) {
                 val appear = remember { MutableTransitionState(member.id in initialIds).apply { targetState = true } }
                 AnimatedVisibility(
@@ -162,7 +162,7 @@ internal fun MembersSection(
                 }
             }
         }
-        if (party.members.size < party.maxMembers) {
+        if (party.people.size < party.maxMembers) {
             PartyRow(onClick = { inviting = true }) {
                 OpenSeat(size = 44.dp)
                 Text(

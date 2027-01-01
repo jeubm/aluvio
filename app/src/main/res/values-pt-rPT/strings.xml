@@ -397,6 +397,12 @@
     <string name="appearance_app_icon_rose_gold">Ouro rosa</string>
     <string name="appearance_app_icon_copper">Cobre</string>
     <string name="appearance_app_icon_graphite">Grafite</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
     <string name="settings_style_classic">Predefinido</string>
     <string name="settings_style_classic_desc">Disposição padrão com cartões</string>
     <string name="settings_style_zen">Minimalista</string>

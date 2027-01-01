@@ -135,4 +135,12 @@
     <string name="sala_watch_unavailable">Este título no se puede compartir con una sala.</string>
     <string name="sala_your_version">Tu vídeo es otra versión del de la sala</string>
     <string name="youtube_home_row">Seguir viendo en YouTube</string>
+    <string name="appearance_gradient_strength">Intensidad</string>
+    <string name="appearance_gradient_soft">Suave</string>
+    <string name="appearance_gradient_normal">Normal</string>
+    <string name="appearance_gradient_strong">Fuerte</string>
+    <string name="appearance_gradient_direction">Dirección</string>
+    <string name="appearance_gradient_corners">Esquinas</string>
+    <string name="appearance_gradient_bottom">Desde abajo</string>
+    <string name="appearance_gradient_top">Desde arriba</string>
 </resources>

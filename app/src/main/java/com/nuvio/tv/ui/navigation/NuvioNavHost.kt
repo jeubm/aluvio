@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.navigation
 
+import androidx.compose.runtime.LaunchedEffect
 import com.nuvio.tv.core.party.toPartyMedia
 import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.components.PlaybackAvailabilityProvider
@@ -148,6 +149,7 @@ private fun PlaybackNavHost(
     }
 
     fun openPartyMedia(media: PartyMedia) {
+        com.nuvio.tv.ui.screens.party.SalaOpen.panel = true
         if (navController.currentDestination?.route?.startsWith("player/") == true) navController.popBackStack()
         navController.navigate(
             Screen.Stream.createRoute(
@@ -165,6 +167,13 @@ private fun PlaybackNavHost(
                 manualSelection = true
             )
         )
+    }
+
+    val roomTitle by com.nuvio.tv.ui.screens.party.SalaOpen.watch.collectAsState()
+    LaunchedEffect(roomTitle) {
+        val media = roomTitle ?: return@LaunchedEffect
+        com.nuvio.tv.ui.screens.party.SalaOpen.watch.value = null
+        openPartyMedia(media)
     }
 
     com.nuvio.tv.ui.screens.party.SalaRouletteHost { playback ->
@@ -1492,6 +1501,7 @@ private fun PlaybackNavHost(
                     onWatch = ::openPartyMedia,
                     onPickSomething = { navController.popBackStack(Screen.Home.route, inclusive = false) },
                     onWatchVideo = { videoId ->
+                        com.nuvio.tv.ui.screens.party.SalaOpen.panel = true
                         com.nuvio.tv.core.party.GroupYouTube.openVideo.value = videoId
                         navController.navigate(Screen.Videos.route) { launchSingleTop = true }
                     }

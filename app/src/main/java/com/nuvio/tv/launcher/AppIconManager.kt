@@ -1,5 +1,6 @@
 package com.nuvio.tv.launcher
 
+import com.aluvio.iconFor
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -28,7 +29,13 @@ class AppIconManager @Inject constructor(
         AppIconOption.EMERALD to "com.nuvio.tv.launcher.AppIconEmerald",
         AppIconOption.ROSE_GOLD to "com.nuvio.tv.launcher.AppIconRoseGold",
         AppIconOption.COPPER to "com.nuvio.tv.launcher.AppIconCopper",
-        AppIconOption.GRAPHITE to "com.nuvio.tv.launcher.AppIconGraphite"
+        AppIconOption.GRAPHITE to "com.nuvio.tv.launcher.AppIconGraphite",
+        AppIconOption.JADE to "com.nuvio.tv.launcher.AppIconJade",
+        AppIconOption.CRIMSON to "com.nuvio.tv.launcher.AppIconCrimson",
+        AppIconOption.OCEAN to "com.nuvio.tv.launcher.AppIconOcean",
+        AppIconOption.VIOLET to "com.nuvio.tv.launcher.AppIconViolet",
+        AppIconOption.AMBER to "com.nuvio.tv.launcher.AppIconAmber",
+        AppIconOption.ROSE to "com.nuvio.tv.launcher.AppIconRose"
     )
 
     private val _state = MutableStateFlow(AppIconSettingsState())
@@ -51,6 +58,20 @@ class AppIconManager @Inject constructor(
             current.copy(changeFailed = true)
         }
         return changed
+    }
+
+    private var followed: AppIconOption? = null
+
+    /** The icon takes the theme's colour once the app is left; see [applyFollowed]. */
+    fun followTheme(accent: Int) {
+        val key = iconFor(accent, AppIconOption.entries.map { it.key })
+        followed = AppIconOption.entries.first { it.key == key }
+    }
+
+    /** Switching the launcher entry while it is on screen can close the app. shortcut: lost if the process dies first. */
+    fun applyFollowed() {
+        followed?.let(::select)
+        followed = null
     }
 
     fun clearFailure() {

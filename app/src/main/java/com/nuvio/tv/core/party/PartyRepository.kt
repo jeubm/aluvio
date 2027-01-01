@@ -443,6 +443,7 @@ class PartyRepository @Inject constructor(
                 PartyMember(
                     id = member.id,
                     displayName = member.name,
+                    person = member.person,
                     avatarUrl = member.avatar?.takeIf { it.startsWith("https://") },
                 )
             },

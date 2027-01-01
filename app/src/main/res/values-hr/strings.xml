@@ -417,6 +417,12 @@
     <string name="appearance_app_icon_rose_gold">Ružičasto zlato</string>
     <string name="appearance_app_icon_copper">Bakrena</string>
     <string name="appearance_app_icon_graphite">Grafit</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
     <string name="settings_style_classic">Zadano</string>
     <string name="settings_style_classic_desc">Standardni raspored s karticama</string>
     <string name="settings_style_zen">Minimalno</string>

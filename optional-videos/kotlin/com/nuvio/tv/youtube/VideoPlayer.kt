@@ -111,6 +111,7 @@ internal fun VideoPlayer(
     // only shows which of its buttons is highlighted ([barFocus]), so it can never lose the remote.
     var sheet by remember { mutableStateOf(PlayerSheet.NONE) }
     var shareInRoom by remember { mutableStateOf(false) }
+    var roomPanel by remember { mutableStateOf(false) }
     // The page's glow is drawn over everything, so it steps aside while there is video.
     DisposableEffect(Unit) {
         com.nuvio.tv.ui.theme.AmbientGradient.videos++
@@ -697,6 +698,12 @@ internal fun VideoPlayer(
             if (chat) YouTubeChatOverlay(details, appearance)
             TranslatedLines(player, video.videoId, captionLanguage)
             com.nuvio.tv.ui.screens.party.SalaMessages()
+            LaunchedEffect(com.nuvio.tv.ui.screens.party.SalaOpen.panel) {
+                if (com.nuvio.tv.ui.screens.party.SalaOpen.panel) {
+                    com.nuvio.tv.ui.screens.party.SalaOpen.panel = false
+                    roomPanel = true
+                }
+            }
             if (shareInRoom) com.nuvio.tv.ui.screens.party.SalaVideoDialog(
                 video.videoId, video.title, positionMs = { player.currentPosition },
                 onPlay = {}, onClose = { shareInRoom = false },
@@ -840,6 +847,9 @@ internal fun VideoPlayer(
                 }
                 PlayerSheet.NONE -> Unit
             }
+            // Last, so the room draws above the video and its bar.
+            if (roomPanel) com.nuvio.tv.ui.screens.party.SalaSidePanel(playerMedia = null, onClose = { roomPanel = false })
+            LaunchedEffect(roomPanel) { if (!roomPanel && sheet == PlayerSheet.NONE) muiTakeFocus(rootFocus, 30L) }
         }
     }
 }

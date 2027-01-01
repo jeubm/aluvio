@@ -1223,6 +1223,12 @@
     <string name="appearance_app_icon_rose_gold">Rožinio aukso</string>
     <string name="appearance_app_icon_copper">Vario</string>
     <string name="appearance_app_icon_graphite">Grafito</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
     <string name="settings_style_classic">Numatytasis</string>
     <string name="settings_style_classic_desc">Įprastas išdėstymas su kortelėmis</string>
     <string name="settings_style_zen">Minimalus</string>

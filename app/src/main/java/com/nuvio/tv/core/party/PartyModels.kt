@@ -108,6 +108,8 @@ data class PartyMember(
     @SerialName("display_name") val displayName: String,
     @SerialName("avatar_url") val avatarUrl: String? = null,
     @SerialName("avatar_color") val avatarColor: String? = null,
+    /** The same for every device of one account. */
+    val person: String? = null,
 )
 
 @Serializable
@@ -185,6 +187,12 @@ data class ActiveParty(
         get() = !hostOnly || isHost
 
     fun member(id: String?): PartyMember? = members.firstOrNull { it.id == id }
+
+    /** One row per person, whatever the number of devices: the host's, else this one, else the first. */
+    val people: List<PartyMember>
+        get() = members.groupBy { it.person ?: it.id }.values.map { devices ->
+            devices.firstOrNull { it.id == hostMemberId } ?: devices.firstOrNull { it.id == memberId } ?: devices.first()
+        }
 }
 
 data class PartyUiState(

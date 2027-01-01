@@ -297,6 +297,9 @@ open class MainActivity : ComponentActivity() {
     lateinit var themeDataStore: ThemeDataStore
 
     @Inject
+    lateinit var appIconManager: com.nuvio.tv.launcher.AppIconManager
+
+    @Inject
     lateinit var layoutPreferenceDataStore: LayoutPreferenceDataStore
 
     @Inject
@@ -1608,6 +1611,8 @@ open class MainActivity : ComponentActivity() {
         externalPlaybackTracker.onExternalPlayerCoveredApp()
         super.onStop()
         startupSyncService.stopPeriodicSurfacePulls()
+        // An external player still has to report back to this activity.
+        if (!externalPlaybackTracker.isTracking) appIconManager.applyFollowed()
     }
 
     override fun onDestroy() {

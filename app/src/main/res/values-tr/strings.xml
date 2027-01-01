@@ -399,6 +399,12 @@
     <string name="appearance_app_icon_rose_gold">Roze Altın</string>
     <string name="appearance_app_icon_copper">Bakır</string>
     <string name="appearance_app_icon_graphite">Grafit</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
     <string name="settings_style_classic">Varsayılan</string>
     <string name="settings_style_classic_desc">Kartlı standart düzen</string>
     <string name="settings_style_zen">Sade</string>

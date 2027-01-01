@@ -516,7 +516,7 @@ private fun JoinedContent(party: ActiveParty) {
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md, Alignment.CenterVertically),
     ) {
         AvatarStack(
-            members = party.members,
+            members = party.people,
             size = NuvioTheme.sizes.avatars.lg,
             animateIn = true,
             modifier = Modifier.padding(bottom = NuvioTheme.spacing.sm),

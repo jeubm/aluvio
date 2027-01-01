@@ -251,6 +251,12 @@ internal val AppIconOption.iconResource: Int
         AppIconOption.ROSE_GOLD -> R.mipmap.ic_launcher_rose_gold
         AppIconOption.COPPER -> R.mipmap.ic_launcher_copper
         AppIconOption.GRAPHITE -> R.mipmap.ic_launcher_graphite
+        AppIconOption.JADE -> R.mipmap.ic_launcher_jade
+        AppIconOption.CRIMSON -> R.mipmap.ic_launcher_crimson
+        AppIconOption.OCEAN -> R.mipmap.ic_launcher_ocean
+        AppIconOption.VIOLET -> R.mipmap.ic_launcher_violet
+        AppIconOption.AMBER -> R.mipmap.ic_launcher_amber
+        AppIconOption.ROSE -> R.mipmap.ic_launcher_rose
     }
 
 internal val AppIconOption.bannerResource: Int
@@ -261,6 +267,12 @@ internal val AppIconOption.bannerResource: Int
         AppIconOption.ROSE_GOLD -> R.mipmap.banner_rose_gold
         AppIconOption.COPPER -> R.mipmap.banner_copper
         AppIconOption.GRAPHITE -> R.mipmap.banner_graphite
+        AppIconOption.JADE -> R.mipmap.banner_jade
+        AppIconOption.CRIMSON -> R.mipmap.banner_crimson
+        AppIconOption.OCEAN -> R.mipmap.banner_ocean
+        AppIconOption.VIOLET -> R.mipmap.banner_violet
+        AppIconOption.AMBER -> R.mipmap.banner_amber
+        AppIconOption.ROSE -> R.mipmap.banner_rose
     }
 
 @Composable
@@ -271,4 +283,10 @@ internal fun AppIconOption.localizedName(): String = when (this) {
     AppIconOption.ROSE_GOLD -> stringResource(R.string.appearance_app_icon_rose_gold)
     AppIconOption.COPPER -> stringResource(R.string.appearance_app_icon_copper)
     AppIconOption.GRAPHITE -> stringResource(R.string.appearance_app_icon_graphite)
+    AppIconOption.JADE -> stringResource(R.string.appearance_app_icon_jade)
+    AppIconOption.CRIMSON -> stringResource(R.string.appearance_app_icon_crimson)
+    AppIconOption.OCEAN -> stringResource(R.string.appearance_app_icon_ocean)
+    AppIconOption.VIOLET -> stringResource(R.string.appearance_app_icon_violet)
+    AppIconOption.AMBER -> stringResource(R.string.appearance_app_icon_amber)
+    AppIconOption.ROSE -> stringResource(R.string.appearance_app_icon_rose)
 }

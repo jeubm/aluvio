@@ -361,6 +361,12 @@
     <string name="appearance_app_icon_rose_gold">রোজ গোল্ড</string>
     <string name="appearance_app_icon_copper">কপার</string>
     <string name="appearance_app_icon_graphite">গ্রাফাইট</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
     <string name="settings_style_classic">ডিফল্ট</string>
     <string name="settings_style_classic_desc">কার্ডসহ স্ট্যান্ডার্ড লেআউট</string>
     <string name="settings_style_zen">মিনিমাল</string>

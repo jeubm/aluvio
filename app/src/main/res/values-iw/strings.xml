@@ -416,6 +416,12 @@
     <string name="appearance_app_icon_rose_gold">רוז גולד</string>
     <string name="appearance_app_icon_copper">נחושת</string>
     <string name="appearance_app_icon_graphite">גרפיט</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
     <string name="settings_style_classic">ברירת מחדל</string>
     <string name="settings_style_classic_desc">פריסה רגילה עם כרטיסים</string>
     <string name="settings_style_zen">מינימלי</string>

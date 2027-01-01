@@ -257,6 +257,20 @@ fun ThemeSettingsContent(
                     checked = AmbientGradient.enabled,
                     onToggle = { AmbientGradient.set(context, !AmbientGradient.enabled) }
                 )
+                if (AmbientGradient.enabled) {
+                    // Each press moves to the next choice.
+                    val look = AmbientGradient.look
+                    SettingsActionRow(
+                        title = stringResource(R.string.appearance_gradient_strength),
+                        subtitle = stringResource(listOf(R.string.appearance_gradient_soft, R.string.appearance_gradient_normal, R.string.appearance_gradient_strong)[look.strength]),
+                        onClick = { AmbientGradient.set(context, look.copy(strength = (look.strength + 1) % 3)) }
+                    )
+                    SettingsActionRow(
+                        title = stringResource(R.string.appearance_gradient_direction),
+                        subtitle = stringResource(listOf(R.string.appearance_gradient_corners, R.string.appearance_gradient_bottom, R.string.appearance_gradient_top)[look.direction]),
+                        onClick = { AmbientGradient.set(context, look.copy(direction = (look.direction + 1) % 3)) }
+                    )
+                }
                 if (uiState.amoledMode) {
                     SettingsToggleRow(
                         title = stringResource(R.string.appearance_amoled_surfaces_mode),

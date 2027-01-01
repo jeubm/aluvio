@@ -1,5 +1,9 @@
 package com.nuvio.tv.ui.theme
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
@@ -30,10 +34,19 @@ internal object AmbientGradient {
     /** Players on screen: the glow is drawn over the page, so it hides while there is video. */
     var videos by mutableStateOf(0)
 
+    var look by mutableStateOf(com.aluvio.GradientLook())
+        private set
+
+    fun set(context: Context, value: com.aluvio.GradientLook) {
+        look = value
+        store(context).edit().putString("look", value.encode()).apply()
+    }
+
     private fun store(context: Context) = context.getSharedPreferences("aluvio_look", 0)
 
     fun load(context: Context) {
         enabled = store(context).getBoolean("gradient", true)
+        look = com.aluvio.GradientLook.decode(store(context).getString("look", null))
     }
 
     fun set(context: Context, value: Boolean) {
@@ -50,13 +63,31 @@ internal fun Modifier.ambientGradient(color: Color, visible: Boolean): Modifier 
     if (!visible) this else drawWithContent {
         drawContent()
         val radius = size.width * .65f
-        for ((corner, strength) in listOf(Offset.Zero to .34f, Offset(size.width, size.height) to .22f)) {
+        val look = AmbientGradient.look
+        val corners = when (look.direction) {
+            1 -> listOf(Offset(size.width * .2f, size.height), Offset(size.width, size.height))
+            2 -> listOf(Offset.Zero, Offset(size.width, 0f))
+            else -> listOf(Offset.Zero, Offset(size.width, size.height))
+        }
+        for ((corner, strength) in corners.zip(listOf(.34f, .22f))) {
             drawRect(
-                Brush.radialGradient(listOf(color.copy(alpha = strength), Color.Transparent), corner, radius),
+                Brush.radialGradient(listOf(color.copy(alpha = strength * look.factor), Color.Transparent), corner, radius),
                 blendMode = BlendMode.Screen,
             )
         }
     }
+
+/** The theme's background for the screens drawn outside the main content: profile selector and its loading. */
+@Composable
+internal fun ThemeBackdrop(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { AmbientGradient.load(context) }
+    Box(
+        modifier
+            .background(NuvioTheme.colors.Background)
+            .ambientGradient(NuvioTheme.colors.Secondary, AmbientGradient.enabled)
+    )
+}
 
 /** Cards and buttons on a glass panel let it show through; with the gradient off they stay solid. */
 internal fun Color.glassy(): Color = if (AmbientGradient.enabled) copy(alpha = alpha * .6f) else this

@@ -82,7 +82,8 @@ fun PartyPanel(
     Box(
         modifier = modifier
             .fillMaxHeight()
-            .width(520.dp)
+            .width(SALA_PANEL_WIDTH)
+            .salaBackToVideo(onClose)
             .clip(RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg))
             .aluvioPanel(NuvioTheme.colors.BackgroundElevated),
     ) {

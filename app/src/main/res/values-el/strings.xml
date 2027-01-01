@@ -3460,6 +3460,12 @@
   <string name="appearance_app_icon_rose_gold">Ροζ χρυσό</string>
   <string name="appearance_app_icon_copper">Χαλκός</string>
   <string name="appearance_app_icon_graphite">Γραφίτης</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
   <string name="settings_style_classic">Προεπιλογή</string>
   <string name="settings_style_classic_desc">Τυπική διάταξη με κάρτες</string>
   <string name="settings_style_zen">Μινιμαλιστικό</string>

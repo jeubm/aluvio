@@ -396,6 +396,12 @@
     <string name="appearance_app_icon_rose_gold">Розово злато</string>
     <string name="appearance_app_icon_copper">Мед</string>
     <string name="appearance_app_icon_graphite">Графит</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
     <string name="settings_style_classic">По подразбиране</string>
     <string name="settings_style_classic_desc">Стандартно оформление с карти</string>
     <string name="settings_style_zen">Минимално</string>

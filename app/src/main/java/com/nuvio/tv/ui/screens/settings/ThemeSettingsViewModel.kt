@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.theme.ThemeColorPalette
+import com.nuvio.tv.ui.theme.ThemeColors
+import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.data.local.ThemeDataStore
@@ -159,15 +162,20 @@ class ThemeSettingsViewModel @Inject constructor(
             val access = memberAccessRepository.access.value
             if (theme !in availableAppThemes(access.entitlements)) return@launch
             themeDataStore.setTheme(theme)
+            followTheme(ThemeColors.getColorPalette(theme, _uiState.value.customThemeColors))
         }
     }
 
     private fun saveCustomTheme(colors: CustomThemeColors) {
         viewModelScope.launch {
             val access = memberAccessRepository.access.value
-            themeDataStore.setCustomTheme(resolveCustomThemeColors(colors, access.tier))
+            val resolved = resolveCustomThemeColors(colors, access.tier)
+            themeDataStore.setCustomTheme(resolved)
+            followTheme(ThemeColors.getColorPalette(AppTheme.CUSTOM, resolved))
         }
     }
+
+    private fun followTheme(palette: ThemeColorPalette) = appIconManager.followTheme(palette.secondary.toArgb())
 
     private fun selectFont(font: AppFont) {
         if (_uiState.value.selectedFont == font) return

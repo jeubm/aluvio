@@ -1635,7 +1635,7 @@ fun PlayerScreen(
                     null
                 },
                 partyActive = partyState.party != null,
-                partyMembers = partyState.party?.members?.size ?: 0,
+                partyMembers = partyState.party?.people?.size ?: 0,
                 onShowReactions = if (partyState.party != null) {
                     { showReactions = true }
                 } else {
@@ -1721,11 +1721,21 @@ fun PlayerScreen(
             StreamSourceIndicator(text = uiState.streamSourceIndicatorText)
         }
 
+        val openRoomPanel = com.nuvio.tv.ui.screens.party.SalaOpen.panel
+        LaunchedEffect(openRoomPanel, partyState.party?.code, uiState.currentStreamUrl) {
+            if (openRoomPanel && partyState.party != null && !uiState.currentStreamUrl.isNullOrBlank()) {
+                com.nuvio.tv.ui.screens.party.SalaOpen.panel = false
+                viewModel.onEvent(PlayerEvent.OnShowPartyPanel)
+            }
+        }
+
         partyState.party?.let { party ->
-            if (!uiState.showPartyPanel && uiState.error == null) {
+            // Messages stay on screen with the room open; they keep to the video's side.
+            if (uiState.error == null) {
                 SalaOverlay(
                     repository = viewModel.party,
                     myMemberId = party.memberId,
+                    modifier = Modifier.padding(end = if (uiState.showPartyPanel) com.nuvio.tv.ui.screens.party.SALA_PANEL_WIDTH else 0.dp),
                     bottomPadding = if (showReactions) 260.dp else if (uiState.showControls) 190.dp else 40.dp,
                 )
             }
@@ -1751,7 +1761,7 @@ fun PlayerScreen(
             PartyStatusPill(
                 visible = (uiState.showControls || waitingNames.isNotEmpty() || !party.connected || noticeText != null || partyPausedBehind) &&
                     !uiState.showPartyPanel && uiState.error == null,
-                members = party.members,
+                members = party.people,
                 message = when {
                     !party.connected -> stringResource(R.string.party_reconnecting)
                     waitingNames.isNotEmpty() -> stringResource(R.string.party_waiting_for, waitingNames.joinToString())
@@ -1970,18 +1980,6 @@ fun PlayerScreen(
                     modifier = Modifier.align(Alignment.CenterEnd)
                 )
             }
-        }
-
-        AnimatedVisibility(
-            visible = uiState.showPartyPanel && uiState.error == null,
-            enter = fadeIn(animationSpec = tween(120)),
-            exit = fadeOut(animationSpec = tween(120))
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
-            )
         }
 
         AnimatedVisibility(

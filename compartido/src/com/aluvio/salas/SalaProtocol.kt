@@ -79,7 +79,26 @@ data class SalaMember(
     val muted: Boolean = false,
     val avatar: String? = null,
     val role: String = "guest",
+    /** The same for every device of one account. */
+    val person: String? = null,
 )
+
+/**
+ * One row per person: this device's entry if it is theirs, else the host's or the first one. It carries the
+ * highest role, and what the device that is watching is doing.
+ */
+fun List<SalaMember>.onePerPerson(selfId: String?): List<SalaMember> = groupBy { it.person ?: it.id }.values.map { devices ->
+    val shown = devices.firstOrNull { it.id == selfId } ?: devices.firstOrNull { it.role == "host" } ?: devices.first()
+    val watching = devices.firstOrNull { it.connected && it.status != "browsing" } ?: shown
+    shown.copy(
+        role = listOf("host", "cohost").firstOrNull { role -> devices.any { it.role == role } } ?: shown.role,
+        connected = devices.any { it.connected },
+        avatar = shown.avatar ?: devices.firstNotNullOfOrNull { it.avatar },
+        status = watching.status,
+        behindMs = watching.behindMs,
+        contentKey = watching.contentKey,
+    )
+}
 
 @Serializable
 data class SalaQueueItem(

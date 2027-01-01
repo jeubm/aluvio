@@ -3112,6 +3112,12 @@
     <string name="appearance_app_icon_rose_gold">ذهبي وردي</string>
     <string name="appearance_app_icon_copper">نحاسي</string>
     <string name="appearance_app_icon_graphite">جرافيت</string>
+    <string name="appearance_app_icon_jade">Jade</string>
+    <string name="appearance_app_icon_crimson">Crimson</string>
+    <string name="appearance_app_icon_ocean">Ocean</string>
+    <string name="appearance_app_icon_violet">Violet</string>
+    <string name="appearance_app_icon_amber">Amber</string>
+    <string name="appearance_app_icon_rose">Rose</string>
     <string name="audio_enable_downmix_subtitle">يستخدم مسار دمج القنوات في FFmpeg، ويتطلب تفضيل وحدات فك ترميز التطبيق (FFmpeg). وعند تعطيله، يتبع الصوت المسار السابق لنظام أندرويد أو الجهاز.</string>
     <string name="audio_force_optical_passthrough">فرض تحويل AC-3 (الصوت البصري/SPDIF)</string>
     <string name="audio_force_optical_passthrough_sub">يحوّل الصيغ متعددة القنوات (TrueHD وDTS وAAC وغيرها) إلى دولبي ديجيتال 5.1 في الوقت الفعلي لاتصالات الصوت البصري (Optical/SPDIF).</string>
