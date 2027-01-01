@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="dl_music_download_rest">Baixar o resto (%d)</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Faltam %1$d min</string>
+    <string name="pod_resume">Continuar</string>
+    <string name="pod_played">Ouvido</string>
+    <string name="pod_mark_podcast">Marcar como podcast</string>
+    <string name="pod_mark_podcast_sub">Vai para Podcasts e fica fora do aleatório</string>
+    <string name="pod_mark_music">Marcar como música</string>
+    <string name="pod_mark_played">Marcar como ouvido</string>
+    <string name="pod_mark_unplayed">Marcar como não ouvido</string>
+    <string name="pod_play_from_start">Reproduzir do início</string>
+    <string name="pod_mark_all_title">Marcar tudo de %1$s?</string>
+    <string name="pod_mark_all_count">%d downloads agora, e os novos deste programa.</string>
+    <string name="pod_mark_all_new">Os novos deste programa também.</string>
+    <string name="pod_only_this">Só este</string>
+    <string name="pod_whole_show">Programa inteiro</string>
+    <string name="pod_ok_resumes">OK continua</string>
+    <string name="pod_hint">Segure OK em um episódio: Reproduzir do início · Marcar como ouvido · Marcar como música · Remover download</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d episódio</item>
+        <item quantity="many">%d episódios</item>
+        <item quantity="other">%d episódios</item>
+    </plurals>
+    <string name="media_videos_hint">Encontre e assista a vídeos do YouTube. Desativado até você ativar.</string>
+    <string name="dls_title">Downloads</string>
+    <string name="account_applies_to">Aplica-se a</string>
+    <string name="mpb_go_live">Ir para o ao vivo</string>
+    <string name="mpb_play">Reproduzir</string>
+    <string name="mpb_pause">Pausar</string>
+    <string name="mpb_behind_live" formatted="true">%1$s atrás do ao vivo</string>
+    <string name="mpb_seek_hint">Esquerda / Direita para mover · OK para pular · Voltar para ficar</string>
+    <string name="mpb_live">Ao vivo</string>
+    <string name="mpb_audio">Áudio</string>
+    <string name="mpb_auto">Automático</string>
+    <string name="mpb_off">Desligado</string>
+    <string name="mpb_on">Ligado</string>
+    <string name="mpb_quality">Qualidade</string>
+    <string name="mpb_settings">Configurações</string>
+    <string name="media_music_background_play">Reprodução em segundo plano</string>
+    <string name="media_music_background_play_hint">A música continua tocando ao voltar para a tela inicial.</string>
+    <string name="media_music_while_browsing">Continuar tocando ao navegar</string>
+    <string name="media_browse_hint">A música pausa quando um vídeo começa. Desative para pausar ao sair de Música.</string>
+    <string name="media_personal_library">Arquivos</string>
+    <string name="mui_cancel">Cancelar</string>
+    <string name="mui_loading">Carregando…</string>
+    <string name="iptv_od_play">Reproduzir</string>
+    <string name="iptv_od_remove_download">Remover download</string>
+    <string name="iptv_od_download_failed">Falha no download</string>
+    <string name="sharing_nutube_hidden_tabs">Abas ocultas</string>
+    <string name="sharing_nutube_sponsorblock_categories">Grupos para pular</string>
+    <string name="media_music_loading">Abrindo Música…</string>
+</resources>
