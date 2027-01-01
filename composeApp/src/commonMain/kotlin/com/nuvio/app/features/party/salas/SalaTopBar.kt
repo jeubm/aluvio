@@ -1,5 +1,6 @@
 package com.nuvio.app.features.party.salas
 
+import com.aluvio.salas.onePerPerson
 import androidx.compose.material3.AlertDialogDefaults
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioPanel
@@ -108,7 +109,7 @@ internal fun SalaTopBar(state: SalaState, room: SalaSnapshot, onBack: (() -> Uni
             }
         }
         Spacer(Modifier.weight(1f))
-        val here = room.members.filter { it.connected }
+        val here = room.members.onePerPerson(state.memberId).filter { it.connected }
         Row(
             Modifier.clickable(onClickLabel = stringResource(Res.string.sala_tab_people, here.size)) { SalaUi.tab = 2 }.padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy((-8).dp),

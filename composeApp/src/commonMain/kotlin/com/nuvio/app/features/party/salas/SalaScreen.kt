@@ -1,5 +1,6 @@
 package com.nuvio.app.features.party.salas
 
+import com.aluvio.salas.onePerPerson
 import com.nuvio.app.features.party.PartyChat
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.CircularProgressIndicator
@@ -314,7 +315,7 @@ private fun ColumnScope.Room(
         listOf(
             stringResource(Res.string.sala_tab_chat) + if (unread > 0) " ($unread)" else "",
             stringResource(Res.string.sala_tab_queue, room.queue.size),
-            stringResource(Res.string.sala_tab_people, room.members.size),
+            stringResource(Res.string.sala_tab_people, room.members.onePerPerson(state.memberId).size),
         ).forEachIndexed { index, label ->
             Tab(selected = tab == index, onClick = { SalaUi.tab = index }, text = { Text(label) })
         }

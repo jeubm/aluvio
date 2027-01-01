@@ -30,6 +30,30 @@
         <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 
+    <style name="Theme.Nuvio.Splash.Jade" parent="@style/Theme.Nuvio.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.Nuvio.Splash.Crimson" parent="@style/Theme.Nuvio.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.Nuvio.Splash.Ocean" parent="@style/Theme.Nuvio.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.Nuvio.Splash.Violet" parent="@style/Theme.Nuvio.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.Nuvio.Splash.Amber" parent="@style/Theme.Nuvio.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.Nuvio.Splash.Rose" parent="@style/Theme.Nuvio.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
     <style name="Theme.Nuvio.Splash.Gold" parent="@style/Theme.Nuvio.Splash">
         <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>

@@ -34,6 +34,8 @@ object ThemeSettingsRepository {
 
     private val _gradientBackgroundEnabled = MutableStateFlow(true)
     val gradientBackgroundEnabled: StateFlow<Boolean> = _gradientBackgroundEnabled.asStateFlow()
+    private val _gradientLook = MutableStateFlow(com.aluvio.GradientLook())
+    val gradientLook: StateFlow<com.aluvio.GradientLook> = _gradientLook.asStateFlow()
 
     private val _liquidGlassNativeTabBarEnabled = MutableStateFlow(false)
     val liquidGlassNativeTabBarEnabled: StateFlow<Boolean> = _liquidGlassNativeTabBarEnabled.asStateFlow()
@@ -88,6 +90,7 @@ object ThemeSettingsRepository {
         applyProfileTheme(ProfileRepository.activeProfileId)
         _amoledEnabled.value = ThemeSettingsStorage.loadAmoledEnabled() ?: false
         _gradientBackgroundEnabled.value = ThemeSettingsStorage.loadGradientBackgroundEnabled() ?: true
+        _gradientLook.value = com.aluvio.GradientLook.decode(ThemeSettingsStorage.loadGradientLook())
         val liquidGlassEnabled = ThemeSettingsStorage.loadLiquidGlassNativeTabBarEnabled() ?: false
         _liquidGlassNativeTabBarEnabled.value = liquidGlassEnabled
         NativeTabBridge.publishLiquidGlassEnabled(liquidGlassEnabled)
@@ -124,6 +127,12 @@ object ThemeSettingsRepository {
         if (_amoledEnabled.value == enabled) return
         _amoledEnabled.value = enabled
         ThemeSettingsStorage.saveAmoledEnabled(enabled)
+    }
+
+    fun setGradientLook(look: com.aluvio.GradientLook) {
+        ensureLoaded()
+        _gradientLook.value = look
+        ThemeSettingsStorage.saveGradientLook(look.encode())
     }
 
     fun setGradientBackgroundEnabled(enabled: Boolean) {

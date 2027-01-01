@@ -400,7 +400,10 @@ fun SettingsScreen(
                         showInternalHeader = showInternalHeader,
                         rememberLastProfileEnabled = profileSettingsState.rememberLastProfileEnabled,
                         selectedTheme = selectedTheme,
-                        onThemeSelected = ThemeSettingsRepository::setTheme,
+                        onThemeSelected = { theme ->
+                            ThemeSettingsRepository.setTheme(theme)
+                            AppIconRepository.followTheme()
+                        },
                         amoledEnabled = amoledEnabled,
                         onAmoledToggle = ThemeSettingsRepository::setAmoled,
                         gradientBackgroundEnabled = gradientBackgroundEnabled,
@@ -448,7 +451,10 @@ fun SettingsScreen(
                         showInternalHeader = showInternalHeader,
                         rememberLastProfileEnabled = profileSettingsState.rememberLastProfileEnabled,
                         selectedTheme = selectedTheme,
-                        onThemeSelected = ThemeSettingsRepository::setTheme,
+                        onThemeSelected = { theme ->
+                            ThemeSettingsRepository.setTheme(theme)
+                            AppIconRepository.followTheme()
+                        },
                         amoledEnabled = amoledEnabled,
                         onAmoledToggle = ThemeSettingsRepository::setAmoled,
                         gradientBackgroundEnabled = gradientBackgroundEnabled,

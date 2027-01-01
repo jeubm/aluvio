@@ -1,5 +1,20 @@
 package com.nuvio.app.features.settings
 
+import nuvio.composeapp.generated.resources.settings_gradient_top
+import nuvio.composeapp.generated.resources.settings_gradient_bottom
+import nuvio.composeapp.generated.resources.settings_gradient_corners
+import nuvio.composeapp.generated.resources.settings_gradient_direction
+import nuvio.composeapp.generated.resources.settings_gradient_strong
+import nuvio.composeapp.generated.resources.settings_gradient_normal
+import nuvio.composeapp.generated.resources.settings_gradient_soft
+import nuvio.composeapp.generated.resources.settings_gradient_strength
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -106,6 +121,9 @@ internal fun LazyListScope.appearanceSettingsContent(
                     isTablet = isTablet,
                     onCheckedChange = onGradientBackgroundToggle,
                 )
+                if (gradientBackgroundEnabled && !amoledEnabled) {
+                    GradientLookPicker()
+                }
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsNavigationRow(
                     title = stringResource(Res.string.settings_appearance_app_icon),
@@ -235,6 +253,33 @@ private fun AppearanceLanguageBottomSheet(
                     },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun GradientLookPicker() {
+    val look by ThemeSettingsRepository.gradientLook.collectAsStateWithLifecycle()
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        GradientChips(
+            Res.string.settings_gradient_strength,
+            listOf(Res.string.settings_gradient_soft, Res.string.settings_gradient_normal, Res.string.settings_gradient_strong),
+            look.strength,
+        ) { ThemeSettingsRepository.setGradientLook(look.copy(strength = it)) }
+        GradientChips(
+            Res.string.settings_gradient_direction,
+            listOf(Res.string.settings_gradient_corners, Res.string.settings_gradient_bottom, Res.string.settings_gradient_top),
+            look.direction,
+        ) { ThemeSettingsRepository.setGradientLook(look.copy(direction = it)) }
+    }
+}
+
+@Composable
+private fun GradientChips(title: StringResource, options: List<StringResource>, selected: Int, onPick: (Int) -> Unit) {
+    Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEachIndexed { index, label ->
+            FilterChip(selected = index == selected, onClick = { onPick(index) }, label = { Text(stringResource(label)) })
         }
     }
 }

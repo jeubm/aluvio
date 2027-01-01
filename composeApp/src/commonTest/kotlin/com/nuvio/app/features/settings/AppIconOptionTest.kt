@@ -21,8 +21,8 @@ class AppIconOptionTest {
     }
 
     @Test
-    fun shortlistedCatalogueContainsSevenIcons() {
-        assertEquals(7, AppIconOption.entries.size)
+    fun catalogueHasOneIconPerThemeColourPlusCopper() {
+        assertEquals(com.aluvio.AluvioColors.ICONS.keys + "copper", AppIconOption.entries.map { it.key }.toSet())
     }
 
     @Test

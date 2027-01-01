@@ -87,6 +87,12 @@ actual object ThemeSettingsStorage {
             ?.apply()
     }
 
+    actual fun loadGradientLook(): String? = preferences?.getString(ProfileScopedKey.of("gradient_look"), null)
+
+    actual fun saveGradientLook(value: String) {
+        preferences?.edit()?.putString(ProfileScopedKey.of("gradient_look"), value)?.apply()
+    }
+
     actual fun loadMenuLayout(): String? =
         preferences?.getString(ProfileScopedKey.of(menuLayoutKey), null)
 

@@ -67,6 +67,13 @@ actual object ThemeSettingsStorage {
         NSUserDefaults.standardUserDefaults.setBool(enabled, forKey = ProfileScopedKey.of(gradientBackgroundEnabledKey))
     }
 
+    actual fun loadGradientLook(): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of("gradient_look"))
+
+    actual fun saveGradientLook(value: String) {
+        NSUserDefaults.standardUserDefaults.setObject(value, forKey = ProfileScopedKey.of("gradient_look"))
+    }
+
     actual fun loadNavBarGlowEnabled(): Boolean? {
         val defaults = NSUserDefaults.standardUserDefaults
         val key = ProfileScopedKey.of(navBarGlowEnabledKey)

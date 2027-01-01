@@ -707,6 +707,12 @@
     <string name="settings_appearance_app_icon_emerald">Emerald</string>
     <string name="settings_appearance_app_icon_gold">Gold</string>
     <string name="settings_appearance_app_icon_graphite">Graphite</string>
+    <string name="settings_appearance_app_icon_jade">Jade</string>
+    <string name="settings_appearance_app_icon_crimson">Crimson</string>
+    <string name="settings_appearance_app_icon_ocean">Ocean</string>
+    <string name="settings_appearance_app_icon_violet">Violet</string>
+    <string name="settings_appearance_app_icon_amber">Amber</string>
+    <string name="settings_appearance_app_icon_rose">Rose</string>
     <string name="settings_appearance_app_icon_original">Original</string>
     <string name="settings_appearance_app_icon_rose_gold">Rose Gold</string>
     <string name="settings_appearance_app_icon_sheet_title">Choose App Icon</string>
@@ -2798,4 +2804,12 @@
     <string name="sala_remote_failed">It did not go through.</string>
     <string name="sala_remote_write">Write to the room</string>
     <string name="sala_remote_send">Send</string>
+    <string name="settings_gradient_strength">Intensity</string>
+    <string name="settings_gradient_soft">Soft</string>
+    <string name="settings_gradient_normal">Normal</string>
+    <string name="settings_gradient_strong">Strong</string>
+    <string name="settings_gradient_direction">Direction</string>
+    <string name="settings_gradient_corners">Corners</string>
+    <string name="settings_gradient_bottom">From below</string>
+    <string name="settings_gradient_top">From above</string>
 </resources>

@@ -12,6 +12,8 @@ internal expect object ThemeSettingsStorage {
     fun saveAmoledEnabled(enabled: Boolean)
     fun loadGradientBackgroundEnabled(): Boolean?
     fun saveGradientBackgroundEnabled(enabled: Boolean)
+    fun loadGradientLook(): String?
+    fun saveGradientLook(value: String)
     fun loadLiquidGlassNativeTabBarEnabled(): Boolean?
     fun saveLiquidGlassNativeTabBarEnabled(enabled: Boolean)
     fun loadSelectedAppLanguage(): String?

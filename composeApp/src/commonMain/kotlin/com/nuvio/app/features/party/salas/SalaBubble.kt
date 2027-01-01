@@ -1,5 +1,6 @@
 package com.nuvio.app.features.party.salas
 
+import com.aluvio.salas.onePerPerson
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.PersonAdd
@@ -159,7 +160,7 @@ internal fun SalaBubble(
     val unread = unreadChat(state.chat, SalaUi.seenChatId, state.memberId)
     val speaking = if (voice.joined) voice.speaking.map { it.ifEmpty { state.memberId.orEmpty() } }.toSet() else emptySet()
     // Whoever is talking shows first, then the others, then us.
-    val members = room.members.filter { it.connected }
+    val members = room.members.onePerPerson(state.memberId).filter { it.connected }
         .sortedWith(compareBy({ it.id !in speaking }, { it.id == state.memberId }))
 
     val floating = remember { mutableStateListOf<Floating>() }

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.party.salas
 
+import com.aluvio.salas.onePerPerson
 import com.nuvio.app.core.ui.Menu
 import com.nuvio.app.core.ui.NuvioToastController
 import androidx.compose.runtime.collectAsState
@@ -77,7 +78,7 @@ internal fun ColumnScope.SalaPeopleTab(state: SalaState, room: SalaSnapshot) {
                 }
             }
         }
-        items(room.members, key = { it.id }) { member ->
+        items(room.members.onePerPerson(state.memberId), key = { it.id }) { member ->
             Row(SALA_ROW, verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
@@ -94,7 +95,7 @@ internal fun ColumnScope.SalaPeopleTab(state: SalaState, room: SalaSnapshot) {
                     Text(member.name)
                     val role = stringResource(
                         when {
-                            member.id == room.hostId -> Res.string.sala_host
+                            member.role == "host" -> Res.string.sala_host
                             member.role == "cohost" -> Res.string.sala_cohost
                             else -> Res.string.sala_guest
                         },

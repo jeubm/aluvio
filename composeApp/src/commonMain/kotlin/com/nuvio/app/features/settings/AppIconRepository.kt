@@ -1,5 +1,9 @@
 package com.nuvio.app.features.settings
 
+import kotlinx.coroutines.Job
+import com.nuvio.app.core.ui.ThemeColors
+import com.aluvio.iconFor
+import androidx.compose.ui.graphics.toArgb
 import com.nuvio.app.core.sync.AppForegroundMonitor
 import com.nuvio.app.core.sync.AppVisibility
 import com.nuvio.app.features.membership.MemberAccess
@@ -58,6 +62,26 @@ internal object AppIconRepository {
             AppIconSettingsState(selected = icon)
         } else {
             current.copy(changeFailed = true)
+        }
+    }
+
+    private var followJob: Job? = null
+
+    /**
+     * The icon takes the theme's colour once the app is out of sight: switching the launcher entry
+     * while it is on screen can close it. shortcut: lost if the process dies before that.
+     */
+    fun followTheme() {
+        ensureLoaded()
+        followJob?.cancel()
+        followJob = scope.launch {
+            AppForegroundMonitor.events().first { it == AppVisibility.Background }
+            val accent = ThemeColors.getColorPalette(
+                ThemeSettingsRepository.selectedTheme.value,
+                ThemeSettingsRepository.customThemeColors.value,
+            ).secondary.toArgb()
+            val key = iconFor(accent, AppIconOption.entries.map { it.key })
+            select(AppIconOption.entries.first { it.key == key })
         }
     }
 

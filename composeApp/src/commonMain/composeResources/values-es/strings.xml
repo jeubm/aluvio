@@ -677,6 +677,12 @@
     <string name="settings_appearance_app_icon_copper">Cobre</string>
     <string name="settings_appearance_app_icon_emerald">Esmeralda</string>
     <string name="settings_appearance_app_icon_graphite">Grafito</string>
+    <string name="settings_appearance_app_icon_jade">Jade</string>
+    <string name="settings_appearance_app_icon_crimson">Carmesí</string>
+    <string name="settings_appearance_app_icon_ocean">Océano</string>
+    <string name="settings_appearance_app_icon_violet">Violeta</string>
+    <string name="settings_appearance_app_icon_amber">Ámbar</string>
+    <string name="settings_appearance_app_icon_rose">Rosa</string>
     <string name="settings_appearance_app_icon_original">Original</string>
     <string name="settings_appearance_app_icon_rose_gold">Oro rosa</string>
     <string name="settings_appearance_app_icon_sheet_title">Elegir icono de la app</string>
@@ -2653,4 +2659,12 @@
     <string name="sala_remote_failed">No se pudo.</string>
     <string name="sala_remote_write">Escribe en la sala</string>
     <string name="sala_remote_send">Enviar</string>
+    <string name="settings_gradient_strength">Intensidad</string>
+    <string name="settings_gradient_soft">Suave</string>
+    <string name="settings_gradient_normal">Normal</string>
+    <string name="settings_gradient_strong">Fuerte</string>
+    <string name="settings_gradient_direction">Dirección</string>
+    <string name="settings_gradient_corners">Esquinas</string>
+    <string name="settings_gradient_bottom">Desde abajo</string>
+    <string name="settings_gradient_top">Desde arriba</string>
 </resources>

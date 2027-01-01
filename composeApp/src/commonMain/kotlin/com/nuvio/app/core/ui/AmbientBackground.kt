@@ -30,6 +30,7 @@ internal data class NuvioAmbientColors(
     val base: Color,
     val bottom: Color,
     val auras: List<Color>,
+    val look: com.aluvio.GradientLook = com.aluvio.GradientLook(),
 )
 
 internal val LocalNuvioAmbientColors = staticCompositionLocalOf {
@@ -43,6 +44,7 @@ internal fun nuvioAmbientColors(
     palette: ThemeColorPalette,
     amoled: Boolean,
     gradientEnabled: Boolean,
+    look: com.aluvio.GradientLook = com.aluvio.GradientLook(),
 ): NuvioAmbientColors {
     if (amoled) return NuvioAmbientColors(Color.Black, Color.Black, emptyList())
     val base = palette.background
@@ -79,7 +81,9 @@ internal fun nuvioAmbientColors(
             }
         }
     }
-    return NuvioAmbientColors(base, bottom, auras.map { it.dimmedBehindText(palette.backgroundCard) })
+    // Dimmed after strengthening, so the strongest pick still leaves text readable.
+    val picked = auras.map { it.copy(alpha = (it.alpha * look.factor).coerceAtMost(1f)).dimmedBehindText(palette.backgroundCard) }
+    return NuvioAmbientColors(base, bottom, picked, look)
 }
 
 /** Panels paint the auras this much stronger than the screen does. */
@@ -118,11 +122,8 @@ internal fun Modifier.nuvioAmbientBackground(): Modifier {
             radius = (span * radius).coerceAtLeast(1f),
         )
         val brushes = ambient.auras.takeIf { gradientEnabled && it.size >= 3 }?.let { auras ->
-            listOf(
-                aura(auras[0], 0.06f, 0.18f, 0.62f),
-                aura(auras[1], 0.95f, 0.72f, 0.58f),
-                aura(auras[2], 0.08f, 0.97f, 0.37f),
-            )
+            val spots = ambient.look.spots
+            listOf(0.62f, 0.58f, 0.37f).mapIndexed { i, radius -> aura(auras[i], spots[i].first, spots[i].second, radius) }
         }
         onDrawBehind {
             if (!gradientEnabled) {

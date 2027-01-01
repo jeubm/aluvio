@@ -105,7 +105,10 @@ internal fun AppearanceThemePicker(
         CustomThemeEditor(
             initialColors = customColors,
             allowGradient = gradientEnabled,
-            onSave = ThemeSettingsRepository::setCustomTheme,
+            onSave = { colors ->
+                ThemeSettingsRepository.setCustomTheme(colors)
+                AppIconRepository.followTheme()
+            },
             onDismiss = { showEditor = false },
         )
     }

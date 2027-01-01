@@ -217,6 +217,7 @@ fun NuvioTheme(
     amoled: Boolean = false,
     customThemeColors: CustomThemeColors = CustomThemeColors.Default,
     gradientBackgroundEnabled: Boolean = true,
+    gradientLook: com.aluvio.GradientLook = com.aluvio.GradientLook(),
     content: @Composable () -> Unit,
 ) {
     val palette = remember(appTheme, customThemeColors) {
@@ -225,8 +226,8 @@ fun NuvioTheme(
     val colorScheme = buildColorScheme(palette, amoled = amoled)
     val tokens = defaultNuvioThemeTokens(palette, amoled = amoled, colorScheme = colorScheme)
     val effectiveGradient = gradientBackgroundEnabled && !amoled
-    val ambient = remember(appTheme, palette, amoled, effectiveGradient) {
-        nuvioAmbientColors(appTheme, palette, amoled, effectiveGradient)
+    val ambient = remember(appTheme, palette, amoled, effectiveGradient, gradientLook) {
+        nuvioAmbientColors(appTheme, palette, amoled, effectiveGradient, gradientLook)
     }
 
     val density = LocalDensity.current

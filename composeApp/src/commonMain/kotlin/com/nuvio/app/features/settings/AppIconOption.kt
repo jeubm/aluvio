@@ -36,6 +36,30 @@ internal enum class AppIconOption(
         key = "graphite",
         platformName = "AppIconGraphite",
     ),
+    JADE(
+        key = "jade",
+        platformName = "AppIconJade",
+    ),
+    CRIMSON(
+        key = "crimson",
+        platformName = "AppIconCrimson",
+    ),
+    OCEAN(
+        key = "ocean",
+        platformName = "AppIconOcean",
+    ),
+    VIOLET(
+        key = "violet",
+        platformName = "AppIconViolet",
+    ),
+    AMBER(
+        key = "amber",
+        platformName = "AppIconAmber",
+    ),
+    ROSE(
+        key = "rose",
+        platformName = "AppIconRose",
+    ),
     ;
 
     companion object {

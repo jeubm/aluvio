@@ -103,12 +103,14 @@ internal fun AppEnvironment(content: @Composable () -> Unit) {
 
     val customThemeColors by ThemeSettingsRepository.customThemeColors.collectAsStateWithLifecycle()
     val gradientBackgroundEnabled by ThemeSettingsRepository.gradientBackgroundEnabled.collectAsStateWithLifecycle()
+    val gradientLook by ThemeSettingsRepository.gradientLook.collectAsStateWithLifecycle()
 
     NuvioTheme(
         appTheme = selectedTheme,
         amoled = amoledEnabled,
         customThemeColors = customThemeColors,
         gradientBackgroundEnabled = gradientBackgroundEnabled,
+        gradientLook = gradientLook,
     ) {
         content()
     }
