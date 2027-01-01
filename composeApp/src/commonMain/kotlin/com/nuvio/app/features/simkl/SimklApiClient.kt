@@ -1,5 +1,10 @@
 package com.nuvio.app.features.simkl
 
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.buildJsonObject
 import co.touchlab.kermit.Logger
 import com.nuvio.app.features.addons.RawHttpResponse
 import com.nuvio.app.features.addons.httpRequestRaw
@@ -66,6 +71,8 @@ internal class SimklApiClient(
     private val engine: SimklHttpEngine,
     private val accessToken: () -> String?,
     private val onUnauthorized: () -> Unit,
+    private val refreshToken: () -> String? = { null },
+    private val onRenewed: (String) -> Unit = {},
     private val nowEpochMs: () -> Long = SimklPlatformClock::nowEpochMs,
     private val sleep: suspend (Long) -> Unit = { delayMs -> delay(delayMs) },
     private val retryJitterMs: () -> Long = { Random.nextLong(RETRY_JITTER_BOUND_MS + 1L) },
@@ -75,7 +82,51 @@ internal class SimklApiClient(
     private var nextGetAtEpochMs = 0L
     private var nextPostAtEpochMs = 0L
 
-    suspend fun execute(request: SimklApiRequest): SimklApiResponse = requestMutex.withLock {
+    /** Access tokens last a week: a refused one is renewed and the request repeated, once. */
+    suspend fun execute(request: SimklApiRequest): SimklApiResponse {
+        val used = accessToken()
+        return try {
+            executeOnce(request)
+        } catch (error: SimklApiException) {
+            if (!request.requiresAuthentication || error.status != 401 || error.errorCode == "authentication_required") throw error
+            if (!renew(used)) {
+                onUnauthorized()
+                throw error
+            }
+            try {
+                executeOnce(request)
+            } catch (again: SimklApiException) {
+                if (again.status == 401) onUnauthorized()
+                throw again
+            }
+        }
+    }
+
+    private val renewMutex = Mutex()
+
+    private suspend fun renew(used: String?): Boolean = renewMutex.withLock {
+        // Another request already did it.
+        if (accessToken() != used) return@withLock true
+        val refresh = refreshToken() ?: return@withLock false
+        val body = buildJsonObject {
+            put("grant_type", "refresh_token")
+            put("client_id", SimklConfig.CLIENT_ID)
+            put("refresh_token", refresh)
+        }.toString()
+        val response = try {
+            executeOnce(SimklApiRequest(SimklHttpMethod.POST, "/oauth2/token", body = body, requiresAuthentication = false))
+        } catch (error: SimklApiException) {
+            // Offline or a server fault keeps the session; only a refusal ends it.
+            if (error.status == 400 || error.status == 401) return@withLock false
+            throw error
+        }
+        val fresh = json.parseToJsonElement(response.body).jsonObject["access_token"]?.jsonPrimitive?.contentOrNull
+        if (fresh.isNullOrBlank()) return@withLock false
+        onRenewed(fresh)
+        true
+    }
+
+    private suspend fun executeOnce(request: SimklApiRequest): SimklApiResponse = requestMutex.withLock {
         val token = if (request.requiresAuthentication) {
             accessToken()?.takeIf(String::isNotBlank)
                 ?: throw SimklApiException(
@@ -148,7 +199,6 @@ internal class SimklApiClient(
                     return@withLock response.toApiResponse(isSoftSuccess = true)
                 }
                 SimklResponseAction.REAUTHENTICATE -> {
-                    if (request.requiresAuthentication) onUnauthorized()
                     throw response.toApiException(json)
                 }
                 SimklResponseAction.FAIL -> throw response.toApiException(json)
@@ -250,6 +300,8 @@ internal object SimklApi {
             },
             accessToken = SimklAuthRepository::authorizedAccessToken,
             onUnauthorized = SimklAuthRepository::onUnauthorizedResponse,
+            refreshToken = SimklAuthRepository::currentRefreshToken,
+            onRenewed = SimklAuthRepository::onTokenRenewed,
         )
     }
 }

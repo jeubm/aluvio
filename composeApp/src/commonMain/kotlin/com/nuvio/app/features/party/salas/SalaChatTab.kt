@@ -108,9 +108,13 @@ internal fun ColumnScope.SalaChatTab(state: SalaState) {
     val scope = rememberCoroutineScope()
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val roomId = state.room?.roomId.orEmpty()
-    fun send(content: String, replyId: String? = null, nonce: String = "m${Random.nextLong().toULong()}") {
+    fun send(content: String, replyId: String? = null, nonce: String = "m${Random.nextLong().toULong()}", retry: Boolean = false) {
         scope.launch {
-            if (SalaSession.sendChat(content, replyId, nonce) != null) SalaUi.failed = SalaFailedMessage(roomId, content, replyId, nonce)
+            if (SalaSession.sendChat(content, replyId, nonce) != null) {
+                val lost = SalaFailedMessage(roomId, content, replyId, nonce)
+                // A failed retry goes back to the front, so messages keep their order.
+                SalaUi.failed = if (retry) listOf(lost) + SalaUi.failed else SalaUi.failed + lost
+            }
             SalaSession.setTyping(false)
         }
     }
@@ -280,7 +284,7 @@ internal fun ColumnScope.SalaChatTab(state: SalaState) {
             ) { SalaText(emoji) }
         }
     }
-    SalaUi.failed?.takeIf { it.roomId == roomId }?.let { failed ->
+    SalaUi.failed.firstOrNull { it.roomId == roomId }?.let { failed ->
         Row(SALA_ROW, verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -290,10 +294,10 @@ internal fun ColumnScope.SalaChatTab(state: SalaState) {
                 )
                 SalaText(failed.text)
             }
-            TextButton(onClick = { SalaUi.failed = null; send(failed.text, failed.replyId, failed.nonce) }) {
+            TextButton(onClick = { SalaUi.failed -= failed; send(failed.text, failed.replyId, failed.nonce, retry = true) }) {
                 Text(stringResource(Res.string.sala_retry))
             }
-            TextButton(onClick = { SalaUi.failed = null }) { Text(stringResource(Res.string.sala_cancel)) }
+            TextButton(onClick = { SalaUi.failed -= failed }) { Text(stringResource(Res.string.sala_cancel)) }
         }
     }
     Row(SALA_ROW, verticalAlignment = Alignment.CenterVertically) {

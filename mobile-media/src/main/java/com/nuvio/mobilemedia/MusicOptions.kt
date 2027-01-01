@@ -152,7 +152,7 @@ internal fun Party() {
     val party by manager.state.collectAsState()
     LazyColumn {
         item {
-            Text("Party", style = MaterialTheme.typography.titleLarge)
+            Text(androidx.compose.ui.res.stringResource(R.string.mx_party), style = MaterialTheme.typography.titleLarge)
             Text("Let guests on your local network request songs. Only share the link with people you trust.")
             party.error?.let { Text(it) }
             if (party.running) {

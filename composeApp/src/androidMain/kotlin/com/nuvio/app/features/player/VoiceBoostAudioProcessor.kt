@@ -46,6 +46,8 @@ internal class VoiceBoostAudioProcessor(
         val channels = inputAudioFormat.channelCount
         val output = replaceOutputBuffer(inputBuffer.remaining())
         if (boost == VoiceBoost.OFF || channels <= 0) {
+            // Turning it back on must not start from the filter's old state.
+            resetFilter()
             output.put(inputBuffer)
             output.flip()
             return

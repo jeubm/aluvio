@@ -4,10 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,12 +28,11 @@ import nuvio.composeapp.generated.resources.sala_friend_offline
 import nuvio.composeapp.generated.resources.sala_friend_online
 import nuvio.composeapp.generated.resources.sala_friends
 import nuvio.composeapp.generated.resources.sala_error_connect
-import nuvio.composeapp.generated.resources.sala_remove
 import org.jetbrains.compose.resources.stringResource
 
 /** Requests and friends. With [inviteCode] each friend can be invited, without it they can be removed. */
 @Composable
-internal fun SalaFriendList(inviteCode: String?, modifier: Modifier = Modifier) {
+internal fun SalaFriendList(inviteCode: String, modifier: Modifier = Modifier) {
     val social by SalaFriends.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val failed = stringResource(Res.string.sala_error_connect)
@@ -73,15 +68,9 @@ internal fun SalaFriendList(inviteCode: String?, modifier: Modifier = Modifier) 
                         color = if (friend.online) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (inviteCode != null) {
-                    TextButton(onClick = {
-                        scope.launch { NuvioToastController.show(if (SalaFriends.invite(friend.id, inviteCode)) invited else failed) }
-                    }) { Text(stringResource(Res.string.sala_friend_invite)) }
-                } else {
-                    IconButton(onClick = { scope.launch { SalaFriends.remove(friend.id) } }) {
-                        Icon(Icons.Rounded.Close, stringResource(Res.string.sala_remove))
-                    }
-                }
+                TextButton(onClick = {
+                    scope.launch { NuvioToastController.show(if (SalaFriends.invite(friend.id, inviteCode)) invited else failed) }
+                }) { Text(stringResource(Res.string.sala_friend_invite)) }
             }
         }
     }

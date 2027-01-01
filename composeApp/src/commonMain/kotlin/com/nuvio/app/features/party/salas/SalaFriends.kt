@@ -1,39 +1,26 @@
 package com.nuvio.app.features.party.salas
 
+import com.nuvio.app.core.auth.AuthRepository
+import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.sync.SyncClientIdentity
 import com.nuvio.app.features.addons.httpPostJsonWithHeaders
+import com.nuvio.app.features.profiles.ProfilePinCrypto
+import com.nuvio.app.features.profiles.ProfileRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-@Serializable
-data class SalaFriend(val id: String, val name: String, val online: Boolean = false, val inRoom: Boolean = false)
-
-@Serializable
-data class SalaPerson(val id: String, val name: String)
-
-@Serializable
-data class SalaInvite(val from: String, val code: String)
-
-@Serializable
-private data class SalaSocialAnswer(
-    val friends: List<SalaFriend>? = null,
-    val requests: List<SalaPerson> = emptyList(),
-    val invites: List<SalaInvite> = emptyList(),
-)
-
-data class SalaSocialState(
-    val friends: List<SalaFriend> = emptyList(),
-    val requests: List<SalaPerson> = emptyList(),
-    /** An invitation received while the app was open, not answered yet. */
-    val invite: SalaInvite? = null,
-)
+typealias SalaFriend = com.aluvio.salas.SalaFriend
+typealias SalaPerson = com.aluvio.salas.SalaPerson
+typealias SalaInvite = com.aluvio.salas.SalaInvite
+typealias SalaOwnRoom = com.aluvio.salas.SalaOwnRoom
+typealias SalaSocialState = com.aluvio.salas.SalaSocialState
+internal typealias SalaSocialAnswer = com.aluvio.salas.SalaSocialAnswer
 
 /** Friends and who is connected. Online means the app is open: it reports once a minute. */
 object SalaFriends {
@@ -47,6 +34,14 @@ object SalaFriends {
         put("name", salaUserName())
         pushToken?.let { put("pushToken", it) }
         put("inRoom", SalaSession.state.value.room != null)
+        accountLink()?.let { put("account", it) }
+    }
+
+    /** Same on the phone and the TV: one account and profile, never sent in clear. */
+    private fun accountLink(): String? {
+        val account = AuthRepository.state.value as? AuthState.Authenticated ?: return null
+        if (account.isAnonymous) return null
+        return ProfilePinCrypto.sha256Hex(com.aluvio.salas.accountLinkSource(account.userId, ProfileRepository.activeProfileId)).lowercase()
     }
 
     suspend fun answer(id: String, accept: Boolean) = call("answer") {
@@ -82,6 +77,7 @@ object SalaFriends {
                 friends = answer.friends,
                 requests = answer.requests,
                 invite = answer.invites.lastOrNull() ?: current.invite,
+                rooms = answer.rooms,
             )
         }
         true

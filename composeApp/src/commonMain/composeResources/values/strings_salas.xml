@@ -153,4 +153,16 @@
     <string name="sala_bubble_hide">Hide this button</string>
     <string name="sala_bubble_hidden">It comes back with the next message</string>
     <string name="sala_update_app">Update the app: your version is too old for rooms</string>
+    <string name="sala_tab_join">Join</string>
+    <string name="sala_tab_create">Create</string>
+    <string name="sala_code_prompt">Type the room code</string>
+    <string name="sala_join_short">Join</string>
+    <string name="sala_untitled">Untitled</string>
+    <string name="sala_friends_empty">You have no friends yet. Add them from a room.</string>
+    <string name="sala_draw">%1$d in the queue</string>
+    <string name="sala_draw_shuffling">Shuffling…</string>
+    <string name="sala_draw_next">And it is…</string>
+    <string name="sala_draw_winner">%1$s wins!</string>
+    <string name="sala_draw_ready">Starting…</string>
+    <string name="sala_own_rooms">Open on your other devices</string>
 </resources>

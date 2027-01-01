@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import com.nuvio.app.features.regalo.RegaloOverlay
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.MutableTransitionState
@@ -531,6 +532,8 @@ internal fun AppGate(
                 }
             }
         }
+
+        if (!introPending) RegaloOverlay(Modifier.fillMaxSize().zIndex(NuvioTokens.Z.dialog + 1))
 
         androidx.compose.animation.AnimatedVisibility(
             visibleState = launchScreenState,

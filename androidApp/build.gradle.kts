@@ -94,6 +94,8 @@ android {
         jniLibs.directories.add("../composeApp/src/full/jniLibs")
     }
 
+    // A private folder with a gift's photo and words, outside git. Published builds never pass it.
+    providers.gradleProperty("aluvio.regalo").orNull?.let { sourceSets.getByName("main").assets.directories.add(it) }
     sourceSets.getByName("androidTest").assets.srcDir("../testFixtures")
     // The Usenet engine executable, downloaded and verified by native/usenet/android.gradle.kts,
     // and its license notices.
@@ -213,6 +215,8 @@ dependencies {
     implementation(project(":composeApp"))
     implementation(libs.androidx.appcompat)
     implementation(libs.compose.runtime)
+    // AluvioApplication extends NuvioApplication, a Coil image loader factory.
+    implementation(libs.coil.compose)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     baselineProfile(project(":baselineprofile"))
     debugImplementation(libs.compose.uiTooling)

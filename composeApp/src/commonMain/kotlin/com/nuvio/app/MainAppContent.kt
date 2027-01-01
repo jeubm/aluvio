@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import com.nuvio.app.features.party.salas.toPartyMedia
 import com.nuvio.app.features.party.salas.SalaAlerts
 import com.nuvio.app.features.party.salas.SalaBubble
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -2341,6 +2342,21 @@ internal fun MainAppContent(
 
             val route = navController.currentRoute
             SideEffect { SalaAlerts.roomOnScreen = route is PartyRoute || route is PlayerRoute }
+            com.nuvio.app.features.party.salas.SalaCompanionHost()
+            com.nuvio.app.features.party.salas.SalaRouletteHost { playback ->
+                // A remote does not play anything itself.
+                if (com.nuvio.app.features.party.salas.SalaVoice.remoteOf != null) return@SalaRouletteHost
+                val videoId = playback.media?.takeIf { it.kind == "youtube" }?.videoId
+                if (videoId != null) {
+                    MediaPages.openVideo?.invoke(videoId)
+                    activateTab(AppScreenTab.YouTube)
+                    while (navController.popBackStack()) Unit
+                } else if (navController.currentRoute !is PlayerRoute) {
+                    // Already in the player: it follows the room by itself.
+                    val media = playback.toPartyMedia()
+                    if (media.metaId.isNotBlank()) openPartyMedia(media)
+                }
+            }
             SalaBubble(
                 allowed = route !is PartyRoute && route !is PlayerRoute && route !is StreamRoute,
                 // Above the music bar when there is one.

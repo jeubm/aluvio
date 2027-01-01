@@ -1,5 +1,6 @@
 package com.nuvio.app.core.deeplink
 
+import com.nuvio.app.features.party.salas.SalaVoice
 import com.nuvio.app.core.tracking.ensureTrackingProvidersRegistered
 import com.nuvio.app.features.party.PARTY_CODE_LENGTH
 import com.nuvio.app.features.party.normalizePartyCode
@@ -80,10 +81,10 @@ internal fun parseAppDeepLink(url: String): AppDeepLink? {
     val host = parsedUrl.host.lowercase()
     val pathSegments = parsedUrl.pathSegments.map(String::trim).filter(String::isNotBlank)
     if (scheme == "https") {
-        return if (host == "salas.jbejarano.com" && pathSegments.firstOrNull() == "join") partyDeepLink(pathSegments.getOrNull(1)) else null
+        return if (host == "salas.jbejarano.com" && pathSegments.firstOrNull() == "join") partyDeepLink(pathSegments.getOrNull(1), parsedUrl.parameters["mic"]) else null
     }
     if (scheme == "aluvio") {
-        return if (host == "join") partyDeepLink(pathSegments.firstOrNull()) else null
+        return if (host == "join") partyDeepLink(pathSegments.firstOrNull(), parsedUrl.parameters["mic"]) else null
     }
     if (scheme != "nuvio") return null
 
@@ -119,8 +120,12 @@ internal fun parseAppDeepLink(url: String): AppDeepLink? {
     }
 }
 
-private fun partyDeepLink(code: String?): AppDeepLink.Party? =
-    code?.let(::normalizePartyCode)?.takeIf { it.length == PARTY_CODE_LENGTH }?.let(AppDeepLink::Party)
+private fun partyDeepLink(code: String?, mic: String? = null): AppDeepLink.Party? =
+    code?.let(::normalizePartyCode)?.takeIf { it.length == PARTY_CODE_LENGTH }?.let {
+        // A TV's QR: this phone is going to be its microphone.
+        if (mic != null) SalaVoice.companionOf = mic
+        AppDeepLink.Party(it)
+    }
 
 private fun parseMetaFromParameters(parsedUrl: Url): AppDeepLink.Meta? {
     val type = firstParameter(parsedUrl, "type", "mediaType", "media_type")

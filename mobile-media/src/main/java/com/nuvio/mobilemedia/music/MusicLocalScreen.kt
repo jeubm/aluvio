@@ -210,7 +210,7 @@ internal fun MusicLocalScreen(
         if (downloads.items.isEmpty() && !downloads.busy) item(key = "dl-empty") {
             Text(stringResource(R.string.music_local_empty), color = MusicPalette.textMuted, fontSize = 13.5.sp, modifier = Modifier.padding(vertical = 10.dp))
         }
-        items(active, key = { "a:" + it.videoId }) { item -> ActiveRow(item) }
+        items(active, key = { "a:" + it.videoId }) { item -> ActiveRow(item, downloads.paused) }
         groups.forEach { group ->
             when (group) {
                 is LocalGroup.Album -> {
@@ -394,10 +394,11 @@ internal fun SongFolderSheet(mode: FolderSheetMode, onDismiss: () -> Unit) {
 
 /** A song that's downloading, waiting, paused or didn't finish. */
 @Composable
-private fun ActiveRow(item: MusicDownloadItem) {
+private fun ActiveRow(item: MusicDownloadItem, allPaused: Boolean) {
     val status = when (item.status) {
         MusicDownloadStatus.DOWNLOADING -> stringResource(R.string.music_dl_downloading_pct, (item.progress * 100).toInt())
-        MusicDownloadStatus.QUEUED -> stringResource(R.string.music_dl_waiting)
+        // "Pause all" leaves the songs queued; they read as paused, not as waiting their turn.
+        MusicDownloadStatus.QUEUED -> stringResource(if (allPaused) R.string.music_dl_paused else R.string.music_dl_waiting)
         MusicDownloadStatus.PAUSED -> stringResource(R.string.music_dl_paused)
         MusicDownloadStatus.FAILED -> item.error ?: stringResource(R.string.music_dl_failed)
         MusicDownloadStatus.COMPLETE -> ""

@@ -1249,8 +1249,9 @@ class YouTubeViewModel(
 
     private fun toItems(g: MediaGroup, forceShorts: Boolean = false): List<YtItem> {
         val allShorts = forceShorts || isShortsGroup(g)
-        if (allShorts && filtersOn && !forceShorts &&
-            (YouTubeSettings.hideShorts(context) || _state.value.tab == YtTab.SPORTS)
+        // A shelf of Shorts doesn't always mark its cards, so it is dropped whole.
+        if (allShorts && filtersOn &&
+            (YouTubeSettings.hideShorts(context) || !forceShorts && _state.value.tab == YtTab.SPORTS)
         ) return emptyList()
         return itemsOf(g.mediaItems.orEmpty(), allShorts)
     }

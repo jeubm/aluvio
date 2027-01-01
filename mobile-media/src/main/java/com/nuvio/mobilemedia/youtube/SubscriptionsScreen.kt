@@ -215,10 +215,12 @@ private fun LatestFeed(
 ) {
     val app = LocalContext.current.applicationContext
     var filterName by rememberSaveable { mutableStateOf(SubsFilter.ALL.name) }
+    // A saved "Shorts" filter would show nothing once Shorts are hidden.
     val filter = SubsFilter.valueOf(filterName)
+        .takeUnless { it == SubsFilter.SHORTS && YouTubeSettings.hideShorts(app) } ?: SubsFilter.ALL
     Box(Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp)) {
         Strip {
-            SubsFilter.entries.forEach { f ->
+            SubsFilter.entries.filterNot { it == SubsFilter.SHORTS && YouTubeSettings.hideShorts(app) }.forEach { f ->
                 Choice(stringResource(f.label()), f == filter) { filterName = f.name }
             }
         }
@@ -344,7 +346,8 @@ private fun PickedChannel(channel: YtItem, vm: YouTubeViewModel, onItem: (YtItem
     }
     Box(Modifier.padding(horizontal = 16.dp).padding(bottom = 6.dp)) {
         Strip {
-            ChannelFilter.entries.forEach { f ->
+            val noShorts = YouTubeSettings.hideShorts(LocalContext.current)
+            ChannelFilter.entries.filterNot { noShorts && it == ChannelFilter.SHORTS }.forEach { f ->
                 val label = when (f) {
                     ChannelFilter.VIDEOS -> R.string.nutube_search_videos
                     ChannelFilter.SHORTS -> R.string.nutube_tab_shorts

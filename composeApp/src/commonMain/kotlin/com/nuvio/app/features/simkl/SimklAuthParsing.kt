@@ -50,6 +50,8 @@ internal fun buildSimklAuthorizationUrl(
     append("?response_type=code")
     append("&client_id=")
     append(clientId.encodeURLParameter())
+    append("&scope=")
+    append("media:read media:write".encodeURLParameter())
     append("&redirect_uri=")
     append(redirectUri.encodeURLParameter())
     append("&code_challenge=")

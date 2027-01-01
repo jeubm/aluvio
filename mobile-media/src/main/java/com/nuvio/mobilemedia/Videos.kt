@@ -168,7 +168,11 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                 panel.isNotEmpty() -> panel = ""
                 searching -> searching = false
                 ui.searchOpen && !feed.canGoBack -> { ui.searchOpen = false; query = "" }
-                else -> feed.back()
+                else -> {
+                    feed.back()
+                    // Back at the tab's own page: the search is over, so its box goes too.
+                    if (!feed.canGoBack) { ui.searchOpen = false; query = "" }
+                }
             }
         }
         if (YouTubeSettings.showClock(app) && LocalConfiguration.current.screenWidthDp >= 600) {
@@ -180,7 +184,7 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
             else -> {
                 // The search box shows once the heading's Search is pressed (or while a search is shown).
                 if (ui.searchOpen || query.isNotEmpty()) {
-                    SearchBox(query, "Search YouTube", { query = it; searching = true; feed.suggest(it) }) { search(query) }
+                    SearchBox(query, androidx.compose.ui.res.stringResource(R.string.mx_search_youtube), { query = it; searching = true; feed.suggest(it) }) { search(query) }
                 }
                 if (searching) Strip { suggestions.forEach { Choice(it) { search(it) } } }
                 if (resolving != null || state.loading || state.loadingMore) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -191,7 +195,7 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                 // YouTube's filter chips over search results; picking one swaps the results in place.
                 state.search?.let { search ->
                     Strip {
-                        com.nuvio.mobilemedia.youtube.YtSearchFilter.entries.forEach { filter ->
+                        com.nuvio.mobilemedia.youtube.YtSearchFilter.entries.filterNot { it == com.nuvio.mobilemedia.youtube.YtSearchFilter.SHORTS && YouTubeSettings.hideShorts(app) }.forEach { filter ->
                             Choice(androidx.compose.ui.res.stringResource(filter.labelRes), search.filter == filter) {
                                 feed.setSearchFilter(filter)
                             }

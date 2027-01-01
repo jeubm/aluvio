@@ -180,7 +180,9 @@ object YouTubeSettings {
     /** The tabs to show, in your order. There is always at least one. */
     fun visibleTabs(context: Context): List<YtTab> {
         val hidden = hiddenTabs(context)
-        return tabOrder(context).filter { it.name !in hidden }.ifEmpty { listOf(YtTab.HOME) }
+        val noShorts = hideShorts(context)
+        return tabOrder(context).filter { it.name !in hidden && !(noShorts && it == YtTab.SHORTS) }
+            .ifEmpty { listOf(YtTab.HOME) }
     }
 
     /** The tab you were last on, if it's still switched on; otherwise the first one. */

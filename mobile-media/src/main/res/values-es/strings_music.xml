@@ -66,4 +66,5 @@
     <string name="music_share_page_title">"Aluvio Music"</string>
     <string name="music_share_download_all">"Descargar todo (.zip)"</string>
     <string name="music_share_footer">"Solo los dispositivos en esta red pueden abrir esta página. Deje de compartir desde el televisor para cerrarla&quot;."</string>
+    <string name="music_track_no_stream">"El servicio de música no devolvió audio para esta canción. Si sigue pasando, inicia sesión en YouTube."</string>
 </resources>

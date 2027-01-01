@@ -56,6 +56,7 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
     /** Kept apart from the links, so someone who reconnects stays as loud as before. */
     private val volumes = mutableMapOf<String, Float>()
     private var factory: PeerConnectionFactory? = null
+    private var silent = false
     private var source: AudioSource? = null
     private var microphone: AudioTrack? = null
     private var servers: List<PeerConnection.IceServer> = emptyList()
@@ -214,7 +215,7 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
                     val track = receiver.track() as? AudioTrack ?: return@onMain
                     val current = link ?: return@onMain
                     current.track = track
-                    track.setVolume((volumes[peer] ?: 1f) * MAX_GAIN)
+                    track.setVolume(if (silent) 0.0 else (volumes[peer] ?: 1f) * MAX_GAIN)
                 }
 
                 override fun onSignalingChange(state: PeerConnection.SignalingState) = Unit
@@ -269,7 +270,12 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
 
     override fun setVolume(peer: String, volume: Float) {
         volumes[peer] = volume
-        peers[peer]?.track?.setVolume(volume * MAX_GAIN)
+        if (!silent) peers[peer]?.track?.setVolume(volume * MAX_GAIN)
+    }
+
+    override fun setSilent(silent: Boolean) {
+        this.silent = silent
+        peers.forEach { (id, link) -> link.track?.setVolume(if (silent) 0.0 else (volumes[id] ?: 1f) * MAX_GAIN) }
     }
 
     @Suppress("DEPRECATION")
@@ -279,6 +285,7 @@ private class AndroidSalaVoice(private val context: Context) : SalaVoiceEngine {
         if (factory == null) return
         retain(emptySet())
         volumes.clear()
+        silent = false
         microphone?.dispose()
         source?.dispose()
         factory?.dispose()

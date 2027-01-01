@@ -58,6 +58,7 @@ object SimklAuthRepository : TrackingAuthProvider {
     private var hasLoaded = false
     private var storedState = SimklStoredAuthState()
     private var accessToken: String? = null
+    private var refreshToken: String? = null
 
     init {
         TrackingProviderRegistry.register(this)
@@ -76,6 +77,7 @@ object SimklAuthRepository : TrackingAuthProvider {
         hasLoaded = false
         storedState = SimklStoredAuthState()
         accessToken = null
+        refreshToken = null
         publish()
     }
 
@@ -163,6 +165,7 @@ object SimklAuthRepository : TrackingAuthProvider {
     fun onDisconnectRequested() {
         ensureLoaded()
         accessToken = null
+        refreshToken = null
         SimklAuthStorage.saveAccessToken(null)
         clearPendingAuthorization()
         storedState = SimklStoredAuthState()
@@ -172,11 +175,22 @@ object SimklAuthRepository : TrackingAuthProvider {
         publish(error = null)
     }
 
+    internal fun currentRefreshToken(): String? = refreshToken
+
+    internal fun onTokenRenewed(token: String) {
+        accessToken = token
+        saveTokens()
+    }
+
+    /** Both in the one encrypted slot; neither has spaces. */
+    private fun saveTokens() = SimklAuthStorage.saveAccessToken(listOfNotNull(accessToken, refreshToken).joinToString(" "))
+
     internal fun authorizedAccessToken(): String? {
         ensureLoaded()
         val token = accessToken?.takeIf(String::isNotBlank) ?: return null
         val expiresAt = storedState.tokenExpiresAtEpochMs
-        if (expiresAt != null && SimklPlatformClock.nowEpochMs() >= expiresAt - TOKEN_EXPIRY_SKEW_MS) {
+        // With a refresh token an old access token is renewed when Simkl refuses it.
+        if (refreshToken == null && expiresAt != null && SimklPlatformClock.nowEpochMs() >= expiresAt - TOKEN_EXPIRY_SKEW_MS) {
             invalidateCredentials(SimklAuthError.AUTHORIZATION_EXPIRED)
             return null
         }
@@ -274,7 +288,7 @@ object SimklAuthRepository : TrackingAuthProvider {
                 SimklApi.client.execute(
                     SimklApiRequest(
                         method = SimklHttpMethod.POST,
-                        path = "/oauth/token",
+                        path = "/oauth2/token",
                         body = json.encodeToString(request),
                         requiresAuthentication = false,
                         retryPolicy = SimklRetryPolicy.NEVER,
@@ -300,7 +314,8 @@ object SimklAuthRepository : TrackingAuthProvider {
             }
 
             accessToken = token.accessToken
-            SimklAuthStorage.saveAccessToken(token.accessToken)
+            refreshToken = token.refreshToken
+            saveTokens()
             clearPendingAuthorization()
             storedState = storedState.copy(
                 tokenExpiresAtEpochMs = token.expiresIn
@@ -355,8 +370,10 @@ object SimklAuthRepository : TrackingAuthProvider {
                     .getOrNull()
             }
             ?: SimklStoredAuthState()
-        accessToken = SimklAuthStorage.loadAccessToken()?.takeIf(String::isNotBlank)
-        if (accessToken != null && storedState.tokenExpiresAtEpochMs?.let { expiresAt ->
+        val tokens = SimklAuthStorage.loadAccessToken().orEmpty().split(' ')
+        accessToken = tokens.first().takeIf(String::isNotBlank)
+        refreshToken = tokens.getOrNull(1)?.takeIf(String::isNotBlank)
+        if (accessToken != null && refreshToken == null && storedState.tokenExpiresAtEpochMs?.let { expiresAt ->
                 SimklPlatformClock.nowEpochMs() >= expiresAt - TOKEN_EXPIRY_SKEW_MS
             } == true
         ) {
@@ -378,6 +395,7 @@ object SimklAuthRepository : TrackingAuthProvider {
 
     private fun invalidateCredentials(error: SimklAuthError) {
         accessToken = null
+        refreshToken = null
         SimklAuthStorage.saveAccessToken(null)
         clearPendingAuthorization()
         storedState = SimklStoredAuthState()
@@ -445,6 +463,7 @@ private data class SimklTokenRequest(
 @Serializable
 private data class SimklTokenResponse(
     @SerialName("access_token") val accessToken: String,
+    @SerialName("refresh_token") val refreshToken: String? = null,
     @SerialName("token_type") val tokenType: String? = null,
     val scope: String? = null,
     @SerialName("expires_in") val expiresIn: Long? = null,

@@ -178,7 +178,8 @@ internal fun AppTabHost(
                     onPreviewClick = actions.onPosterClick,
                     onPreviewLongClick = actions.onPosterLongClick,
                     onDownloadsClick = actions.onDownloadsClick,
-                    onCalendarClick = actions.onCalendarClick,
+                    onCalendarClick = actions.onCalendarClick
+                        .takeIf { MenuSettings.layout().place(MenuPage.Calendar) != MenuPlace.Off },
                     disintegrationRequest = state.libraryDisintegrationRequest,
                 )
             }

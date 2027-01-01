@@ -91,7 +91,7 @@ class MusicSettingsStore internal constructor(profile: Int) {
         _autoplay.value = store.getBoolean(KEY_AUTOPLAY, true)
         _skipSilence.value = store.getBoolean(KEY_SKIP_SILENCE, false)
         _playbackSpeed.value = store.getFloat(KEY_SPEED, 1.0f).coerceIn(0.5f, 2.0f)
-        _fadeSeconds.value = store.getInt(KEY_FADE, 0).coerceIn(0, 4)
+        _fadeSeconds.value = store.getInt(KEY_FADE, 0).coerceIn(0, 10)
         _equalizerPreset.value = runCatching {
             MusicEqualizerPreset.valueOf(store.getString(KEY_EQUALIZER, null).orEmpty())
         }.getOrDefault(MusicEqualizerPreset.OFF)
@@ -124,7 +124,7 @@ class MusicSettingsStore internal constructor(profile: Int) {
     }
 
     fun setFadeSeconds(value: Int) {
-        val safe = value.coerceIn(0, 4)
+        val safe = value.coerceIn(0, 10)
         _fadeSeconds.value = safe
         edit { putInt(KEY_FADE, safe) }
     }

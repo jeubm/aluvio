@@ -1,5 +1,10 @@
 package com.nuvio.app.features.party.salas
 
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.buildJsonObject
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +33,8 @@ interface SalaVoiceEngine {
     fun retain(present: Set<String>)
     fun setMuted(muted: Boolean)
     fun setVolume(peer: String, volume: Float)
+    /** Plays nobody: this phone is only the microphone of a TV. */
+    fun setSilent(silent: Boolean) {}
     fun stop()
 
     /** Reports who is talking while the call runs: member ids, and "" for this phone. */
@@ -53,6 +60,21 @@ object SalaVoice {
     var microphone: (@Composable (onResult: (Boolean) -> Unit) -> () -> Unit)? = null
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    /** The TV's QR, "memberId_key", until this phone has paired with it. */
+    var companionOf by mutableStateOf<String?>(null)
+
+    /** The TV this phone is the remote of. shortcut: lost on app restart, scan the QR again. */
+    var remoteOf by mutableStateOf<String?>(null)
+
+    /** Push to talk and no sound: the TV plays the voices, and an open microphone would echo them back. */
+    fun becomeCompanion() {
+        val (tv, key) = companionOf?.let { it.substringBefore('_') to it.substringAfter('_', "") } ?: return
+        engine?.setSilent(true)
+        setPushToTalk(true)
+        scope.launch { SalaSession.voiceSignal(tv, buildJsonObject { put("type", "companion"); put("key", key) }.toString()) }
+        companionOf = null
+    }
     private val _state = MutableStateFlow(SalaVoiceState())
     val state = _state.asStateFlow()
 
@@ -111,6 +133,7 @@ object SalaVoice {
             call.peers.forEach(engine::offer)
             confirmed = false
             _state.value = SalaVoiceState(joined = true)
+            becomeCompanion()
             refresh = scope.launch { keepCredentialsFresh(engine) }
         }
     }

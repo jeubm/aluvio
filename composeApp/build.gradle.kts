@@ -491,6 +491,7 @@ kotlin {
     sourceSets {
         val commonMain by getting {
             kotlin.srcDir(generatedRuntimeConfigDir)
+            kotlin.srcDir(rootProject.file("compartido/src"))
         }
         androidMain {
             kotlin.srcDir(project.file(androidDistributionSourceDir))

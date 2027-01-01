@@ -94,6 +94,19 @@ private class YouTubeFollower(private val videoId: String, private val player: P
             scope.launch { SalaSession.setStatus(status, contentKey = "yt:$videoId") }
         }
         if (player.playbackState != Player.STATE_READY) return
+        // A live stream has no shared position: everyone stays at its edge and only play and pause travel.
+        if (player.isCurrentMediaItemLive) {
+            if (shared.revision != appliedRevision) {
+                appliedRevision = shared.revision
+                apply {
+                    if (shared.playing && !player.playWhenReady) player.seekToDefaultPosition()
+                    player.playWhenReady = shared.playing
+                }
+            } else if (!shared.playing && player.playWhenReady) {
+                apply { player.playWhenReady = false }
+            }
+            return
+        }
         val duration = player.duration.coerceAtLeast(0L)
         val state = PartyPlayback(shared.revision, shared.by, !shared.playing, shared.positionMs, shared.rate, shared.anchorServerMs)
         val expected = PartySync.expectedPositionMs(state, SalaSession.nowMs(), duration)
@@ -134,7 +147,7 @@ private class YouTubeFollower(private val videoId: String, private val player: P
     private fun publish() {
         val shared = playback ?: return
         if (applying || appliedRevision < 0 || !SalaSession.state.value.canControl) return
-        val position = player.currentPosition
+        val position = if (player.isCurrentMediaItemLive) 0L else player.currentPosition
         val playing = player.playWhenReady
         val rate = if (nudging) shared.rate else player.playbackParameters.speed
         scope.launch { SalaSession.sync(position, playing, rate, waiting = false, atMs = SalaSession.nowMs()) }

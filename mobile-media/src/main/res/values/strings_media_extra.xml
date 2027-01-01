@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mx_search_youtube">Search YouTube</string>
+    <string name="mx_close_shorts">Close Shorts</string>
+    <string name="mx_play_all">Play all</string>
+    <string name="mx_shuffle">Shuffle</string>
+    <string name="mx_save_queue">Save queue</string>
+    <string name="mx_clear_upcoming">Clear upcoming</string>
+    <string name="mx_sleep_timer">Sleep timer</string>
+    <string name="mx_off">Off</string>
+    <string name="mx_confirm">Confirm</string>
+    <string name="mx_party">Party</string>
+</resources>

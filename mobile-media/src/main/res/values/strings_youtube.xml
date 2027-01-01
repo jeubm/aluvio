@@ -30,7 +30,7 @@
     <string name="nutube_card_no_remove">"This card can't be removed."</string>
     <string name="nutube_card_remove_failed">"Couldn't remove this card."</string>
     <string name="nutube_lookup_timeout">"YouTube took too long to find this video. Try again."</string>
-    <string name="nutube_no_stream">"YouTube didn't return a stream for this video. Try again in a moment."</string>
+    <string name="nutube_no_stream">"YouTube didn't return a stream for this video. Try again in a moment; if it keeps happening, sign in to YouTube."</string>
     <string name="nutube_age_account">"This video is age-restricted, and your account can't play it."</string>
     <string name="nutube_age_signin">"This video is age-restricted. Sign in to YouTube to watch it."</string>
     <string name="nutube_country">"This video isn't available in your country."</string>

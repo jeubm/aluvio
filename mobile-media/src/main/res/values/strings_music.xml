@@ -68,4 +68,5 @@
     <string name="music_playback_channel_description">"Controls for music playing in Aluvio"</string>
     <string name="music_downloads_channel_name">Music downloads</string>
     <string name="music_party_channel_name">Music party</string>
+    <string name="music_track_no_stream">"The music service didn't return an audio stream for this track. If it keeps happening, sign in to YouTube."</string>
 </resources>

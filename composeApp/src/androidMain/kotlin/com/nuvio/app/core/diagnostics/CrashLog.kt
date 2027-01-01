@@ -8,6 +8,7 @@ import android.os.Process
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.google.zxing.qrcode.encoder.Encoder
 import com.nuvio.app.features.party.salas.RecentSalas
+import com.nuvio.app.features.regalo.Regalo
 import com.nuvio.app.features.player.AluvioPlayback
 import com.nuvio.app.features.party.salas.SalaDiary
 import com.nuvio.app.core.ui.glass.GlassBarSurface
@@ -45,6 +46,15 @@ internal fun installCrashLog(context: Context) {
     installSalaVoice(context)
     installSalaAlerts(context)
     SalaGlass.surface = { hazeState, modifier -> GlassBarSurface(hazeState, modifier) }
+    val regalo = context.getSharedPreferences("aluvio_regalo", Context.MODE_PRIVATE)
+    // The assets only exist in a gift build (-Paluvio.regalo), so anywhere else this finds nothing.
+    Regalo.load = {
+        if (regalo.getBoolean("seen", false)) null else runCatching {
+            val text = context.assets.open("regalo/texto.txt").bufferedReader().use { it.readText() }
+            Regalo.parse(text, "file:///android_asset/regalo/foto.jpg")
+        }.getOrNull()
+    }
+    Regalo.markSeen = { regalo.edit().putBoolean("seen", true).apply() }
     RecentSalas.read = { salas.getString("recent", "").orEmpty() }
     RecentSalas.write = { salas.edit().putString("recent", it).apply() }
     SalaSession.readResume = { salas.getString("resume", "").orEmpty() }

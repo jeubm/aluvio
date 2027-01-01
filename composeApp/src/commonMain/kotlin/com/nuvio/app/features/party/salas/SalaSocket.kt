@@ -19,6 +19,7 @@ internal expect class SalaSocket(
 internal val SALA_EVENTS = listOf(
     "voice:signal",
     "room:snapshot",
+    "roulette:result",
     "room:ended",
     "room:removed",
     "stream:shared",

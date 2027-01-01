@@ -153,4 +153,16 @@
     <string name="sala_bubble_hide">Ocultar este botón</string>
     <string name="sala_bubble_hidden">Vuelve con el próximo mensaje</string>
     <string name="sala_update_app">Actualiza la app: tu versión es muy vieja para las salas</string>
+    <string name="sala_tab_join">Entrar</string>
+    <string name="sala_tab_create">Crear</string>
+    <string name="sala_code_prompt">Escribe el código de la sala</string>
+    <string name="sala_join_short">Unirme</string>
+    <string name="sala_untitled">Sin título</string>
+    <string name="sala_friends_empty">Aún no tienes amigos. Guárdalos desde una sala.</string>
+    <string name="sala_draw">%1$d en la cola</string>
+    <string name="sala_draw_shuffling">Barajando…</string>
+    <string name="sala_draw_next">Y sale…</string>
+    <string name="sala_draw_winner">¡Sale %1$s!</string>
+    <string name="sala_draw_ready">Empezando…</string>
+    <string name="sala_own_rooms">Abiertas en tus otros aparatos</string>
 </resources>

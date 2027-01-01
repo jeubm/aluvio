@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.R
 import android.content.Context
 import android.os.SystemClock
 import com.nuvio.mobilemedia.youtube.PlaybackFormats
@@ -133,7 +134,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
             ?: hlsUrl
             ?: info.dashManifestUrl
             ?: info.urlFormats?.firstOrNull()?.url
-            ?: error("The music service didn't return an audio stream for this track.")
+            ?: error(context.getString(R.string.music_track_no_stream))
         val mimeType = when {
             localDashUrl != null || url == info.dashManifestUrl -> "application/dash+xml"
             hlsUrl != null || url.contains(".m3u8", ignoreCase = true) -> "application/x-mpegURL"

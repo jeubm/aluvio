@@ -453,7 +453,9 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             return QueueAddResult.STARTED
         }
         cancelRadio()
-        if (current.queue.any { it.videoId == song.videoId }) return QueueAddResult.ALREADY_QUEUED
+        if (current.queue[current.index].videoId == song.videoId) return QueueAddResult.ALREADY_QUEUED
+        // Already elsewhere in the queue: move it here.
+        if (removeUpcoming(song.videoId)) return playNext(song)
         val at = (current.index + 1).coerceIn(0, current.queue.size)
         val queue = current.queue.toMutableList().apply { add(at, song) }
         _state.update { it.copy(queue = queue) }

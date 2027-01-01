@@ -2,5 +2,6 @@
 <resources>
     <color name="app_icon_background">#000000</color>
     <color name="nuvio_background">#0D0D0D</color>
+    <color name="aluvio_splash">#C48A0C</color>
     <color name="startup_graphite">#222224</color>
 </resources>

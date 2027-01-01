@@ -158,12 +158,13 @@ object ThemeColors {
         backgroundCard = Color(0xFF241A1F),
     )
 
+    /** Aluvio's default: mustard. Keeps the upstream name so saved settings still resolve. */
     val White = ThemeColorPalette(
-        secondary = Color(0xFFF5F5F5),
-        secondaryVariant = Color(0xFFE0E0E0),
-        nativeAccentHex = "#F5F5F5",
-        focusRing = Color(0xFFFFFFFF),
-        focusBackground = Color(0xFF303030),
+        secondary = Color(com.aluvio.AluvioColors.MUSTARD),
+        secondaryVariant = Color(com.aluvio.AluvioColors.MUSTARD_DARK),
+        nativeAccentHex = "#C48A0C",
+        focusRing = Color(com.aluvio.AluvioColors.MUSTARD),
+        focusBackground = Color(com.aluvio.AluvioColors.MUSTARD_FOCUS),
         background = Color(0xFF0D0D0D),
         backgroundElevated = Color(0xFF1A1A1A),
         backgroundCard = Color(0xFF222222),

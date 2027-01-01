@@ -7,12 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,26 +16,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.QrCode
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -51,7 +35,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -59,18 +42,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import com.nuvio.app.core.diagnostics.TextShare
 import com.nuvio.app.core.ui.LocalNuvioThemeTokens
 import com.nuvio.app.core.ui.NuvioInputField
 import com.nuvio.app.core.ui.NuvioPrimaryButton
@@ -86,16 +63,12 @@ import com.nuvio.app.features.party.PartyMedia
 import com.nuvio.app.features.party.formatPartyCode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 
 internal val SALA_ROW = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
 
-private enum class LobbyPreview { Loading, Found, Missing, Failed }
 
 @Composable
 fun SalaScreen(initialCode: String, onBack: () -> Unit, onWatch: (PartyMedia) -> Unit, onWatchVideo: (String) -> Unit) {
@@ -119,7 +92,7 @@ fun SalaScreen(initialCode: String, onBack: () -> Unit, onWatch: (PartyMedia) ->
         // No Surface here, so text would default to black.
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
             if (room == null) {
-                Lobby(initialCode)
+                SalaLobby(initialCode)
             } else {
                 SalaRoomPanel(state, room, Modifier.weight(1f).statusBarsPadding(), onWatch = onWatch, onWatchVideo = onWatchVideo, onBack = onBack)
             }
@@ -237,128 +210,6 @@ private fun InvitedElsewhere(invited: String, current: String?) {
         },
         onDismiss = { answered = true },
     )
-}
-
-@Composable
-private fun Lobby(initialCode: String) {
-    var code by rememberSaveable { mutableStateOf(initialCode) }
-    var busy by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val failed = stringResource(Res.string.sala_error_connect)
-    val notFound = stringResource(Res.string.sala_error_code)
-    val banned = stringResource(Res.string.sala_error_banned)
-    val locked = stringResource(Res.string.sala_error_locked)
-    val full = stringResource(Res.string.sala_error_full)
-    fun enter(request: suspend () -> Unit) {
-        busy = true
-        scope.launch {
-            try {
-                request()
-            } catch (error: SalaException) {
-                NuvioToastController.show(
-                    when (error.code) {
-                        "INVALID_INVITE", "INVALID_INPUT" -> notFound
-                        "BANNED" -> banned
-                        "LOCKED" -> locked
-                        "CAPACITY" -> full
-                        else -> failed
-                    },
-                )
-            } finally {
-                busy = false
-            }
-        }
-    }
-    var recent by remember { mutableStateOf(RecentSalas.list()) }
-    var preview by remember { mutableStateOf<LobbyPreview?>(null) }
-    var previewCount by remember { mutableStateOf(0 to 0) }
-    var previewHost by remember { mutableStateOf<String?>(null) }
-    var previewTitle by remember { mutableStateOf<String?>(null) }
-    var previewWatching by remember { mutableStateOf<String?>(null) }
-    var showDiary by remember { mutableStateOf(false) }
-    LaunchedEffect(code) {
-        if (code.length < 8) {
-            preview = null
-            previewHost = null
-            previewTitle = null
-            return@LaunchedEffect
-        }
-        preview = LobbyPreview.Loading
-        delay(350)
-        try {
-            val result = SalaSession.preview(code)
-            if (result["exists"]?.jsonPrimitive?.content == "true") {
-                previewCount = (result["memberCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0) to
-                    (result["maxMembers"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0)
-                previewHost = (result["hostName"] as? JsonPrimitive)?.contentOrNull
-                previewTitle = (result["title"] as? JsonPrimitive)?.contentOrNull
-                previewWatching = (result["watching"] as? JsonPrimitive)?.contentOrNull
-                preview = LobbyPreview.Found
-            } else {
-                previewHost = null
-                previewTitle = null
-                preview = LobbyPreview.Missing
-            }
-        } catch (_: SalaException) {
-            previewHost = null
-            previewTitle = null
-            preview = LobbyPreview.Failed
-        }
-    }
-    Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(stringResource(Res.string.sala_new_title), style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(Res.string.sala_new_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        NuvioPrimaryButton(stringResource(Res.string.sala_create), enabled = !busy) {
-            enter { SalaSession.create(salaUserName(), salaUserAvatar()) }
-        }
-        NuvioInputField(code, { code = it.filterNot(Char::isWhitespace).take(8) }, stringResource(Res.string.sala_code))
-        when (preview) {
-            LobbyPreview.Loading -> Text(stringResource(Res.string.sala_preview_checking), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            LobbyPreview.Found -> Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    stringResource(Res.string.sala_preview_found, previewCount.first, previewCount.second),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                previewHost?.takeIf { it.isNotBlank() }?.let {
-                    Text(stringResource(Res.string.sala_preview_host, it), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                previewTitle?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                previewWatching?.takeIf { it.isNotBlank() }?.let {
-                    Text(stringResource(Res.string.sala_preview_watching, it), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            LobbyPreview.Missing -> Text(stringResource(Res.string.sala_error_code), color = MaterialTheme.colorScheme.error)
-            LobbyPreview.Failed -> Text(stringResource(Res.string.sala_preview_failed), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            null -> Unit
-        }
-        NuvioPrimaryButton(stringResource(Res.string.sala_join), enabled = !busy && code.length == 8) {
-            enter { SalaSession.join(code, salaUserName(), salaUserAvatar()) }
-        }
-        SalaFriendList(inviteCode = null)
-        if (showDiary) SalaDiaryDialog { showDiary = false }
-        TextButton(onClick = { showDiary = true }, enabled = !busy) {
-            Text(stringResource(Res.string.sala_diary))
-        }
-        if (recent.isNotEmpty()) Text(stringResource(Res.string.sala_recent), style = MaterialTheme.typography.titleMedium)
-        recent.forEach { sala ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(
-                    enabled = !busy,
-                    onClick = { enter { SalaSession.join(sala.code, salaUserName(), salaUserAvatar()) } },
-                    modifier = Modifier.weight(1f),
-                ) { Text(sala.title.ifEmpty { formatPartyCode(sala.code) }) }
-                IconButton(onClick = {
-                    RecentSalas.forget(sala.code)
-                    recent = RecentSalas.list()
-                }) { Icon(Icons.Rounded.Close, stringResource(Res.string.sala_remove)) }
-            }
-        }
-    }
 }
 
 @Composable

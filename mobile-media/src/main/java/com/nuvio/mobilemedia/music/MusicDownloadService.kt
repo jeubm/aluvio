@@ -57,6 +57,7 @@ class MusicDownloadService : Service() {
                     val percent = current?.takeIf { it.total > 0 }?.let { (it.bytes * 100 / it.total).toInt() } ?: -1
                     androidx.core.app.NotificationCompat.Builder(this@MusicDownloadService, CHANNEL)
                         .setSmallIcon(R.drawable.ic_music_notification)
+                        .setContentIntent(openApp())
                         .setContentTitle(getString(
                             if (songs.waitingForWifi.value) R.string.music_dl_waiting_wifi else R.string.music_dl_downloading_songs,
                             going.size))
@@ -65,7 +66,7 @@ class MusicDownloadService : Service() {
                         .setProgress(100, percent.coerceAtLeast(0), percent < 0)
                         .build()
                 } else helper.buildProgressNotification(
-                    this@MusicDownloadService, R.drawable.ic_music_notification, null, null,
+                    this@MusicDownloadService, R.drawable.ic_music_notification, openApp(), null,
                     manager.currentDownloads, manager.notMetRequirements
                 )
                 startForeground(7302, notice)
@@ -91,5 +92,10 @@ class MusicDownloadService : Service() {
             val intent = Intent(app, MusicDownloadService::class.java).putExtra("profile", owner.profile)
             ContextCompat.startForegroundService(app, intent)
         }
+    }
+
+    /** Tapping the progress notification brings the app back. */
+    private fun openApp(): android.app.PendingIntent? = packageManager.getLaunchIntentForPackage(packageName)?.let {
+        android.app.PendingIntent.getActivity(this, 0, it, android.app.PendingIntent.FLAG_IMMUTABLE)
     }
 }

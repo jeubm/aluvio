@@ -50,9 +50,9 @@ internal fun nuvioAmbientColors(
     if (!gradientEnabled) return NuvioAmbientColors(base, base, emptyList())
     val auras = when (theme) {
         AppTheme.WHITE -> listOf(
-            Color(0x696348A0),
-            Color(0x625751AE),
-            Color(0x3D3CAAB7),
+            palette.secondary.copy(alpha = 0.30f),
+            palette.secondary.copy(alpha = 0.24f),
+            palette.secondary.copy(alpha = 0.14f),
         )
         AppTheme.GRAPHITE -> emptyList()
         else -> {

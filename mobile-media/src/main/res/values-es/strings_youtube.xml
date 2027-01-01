@@ -30,7 +30,7 @@
     <string name="nutube_card_no_remove">"Esta tarjeta no se puede eliminar."</string>
     <string name="nutube_card_remove_failed">"No se pudo eliminar esta tarjeta."</string>
     <string name="nutube_lookup_timeout">"YouTube tardó demasiado en encontrar este vídeo. Intentar otra vez."</string>
-    <string name="nutube_no_stream">"YouTube no devolvió una transmisión para este video. Inténtalo de nuevo en un momento."</string>
+    <string name="nutube_no_stream">"YouTube no devolvió una transmisión para este video. Inténtalo de nuevo en un momento; si sigue pasando, inicia sesión en YouTube."</string>
     <string name="nutube_age_account">"Este video tiene restricción de edad y su cuenta no puede reproducirlo."</string>
     <string name="nutube_age_signin">"Este vídeo tiene restricción de edad. Inicia sesión en YouTube para verlo."</string>
     <string name="nutube_country">"Este vídeo no está disponible en tu país."</string>

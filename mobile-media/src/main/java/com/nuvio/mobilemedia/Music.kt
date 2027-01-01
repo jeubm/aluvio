@@ -61,6 +61,7 @@ internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: Med
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: MediaUi) {
+    AskToShowDownloads()
     val app = LocalContext.current.applicationContext
     val vm = viewModel<MusicViewModel>(viewModelStoreOwner = owner) { MusicViewModel(app) }
     val account by accounts.state.collectAsState()
@@ -139,8 +140,8 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
         item {
             Strip {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Choice("Play all") { play(tracks, 0) }
-                Choice("Shuffle") { play(tracks.shuffled(), 0) }
+                Choice(androidx.compose.ui.res.stringResource(R.string.mx_play_all)) { play(tracks, 0) }
+                Choice(androidx.compose.ui.res.stringResource(R.string.mx_shuffle)) { play(tracks.shuffled(), 0) }
                 Choice("Download all") { MusicDownloads.downloadAll(tracks) }
             }
         }
@@ -558,7 +559,7 @@ internal fun Confirm(label: String, run: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     Choice(label) { confirm = true }
     if (confirm) AlertDialog(modifier = Modifier.appPanel(), containerColor = androidx.compose.ui.graphics.Color.Transparent, onDismissRequest = { confirm = false }, title = { Text("$label?") },
-        confirmButton = { TextButton({ confirm = false; run() }) { Text("Confirm") } },
+        confirmButton = { TextButton({ confirm = false; run() }) { Text(androidx.compose.ui.res.stringResource(R.string.mx_confirm)) } },
         dismissButton = { TextButton({ confirm = false }) { Text(androidx.compose.ui.res.stringResource(R.string.touch_action_cancel)) } })
 }
 
@@ -599,4 +600,22 @@ internal fun videoQueueTarget(index: Int, size: Int, direction: Int, repeat: Rep
     val target = index + if (direction > 0) 1 else -1
     if (target in 0 until size) return target
     return if (repeat == RepeatMode.ALL) Math.floorMod(target, size) else null
+}
+
+/** Android 13 hides the download progress until notifications are allowed; asked when a download is running. */
+@Composable
+private fun AskToShowDownloads() {
+    if (android.os.Build.VERSION.SDK_INT < 33) return
+    val context = LocalContext.current
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) {}
+    val downloads by com.nuvio.mobilemedia.music.MusicDownloads.state.collectAsState()
+    val running = downloads.active.isNotEmpty()
+    LaunchedEffect(running) {
+        val permission = android.Manifest.permission.POST_NOTIFICATIONS
+        if (running && context.checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            runCatching { ask.launch(permission) }
+        }
+    }
 }

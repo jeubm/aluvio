@@ -97,7 +97,7 @@ internal fun ShortsScreen(
             }
             .pointerInput(player) { detectTapGestures { toggle() } })
         Row(Modifier.statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ShortAction(Icons.AutoMirrored.Filled.ArrowBack, "Close Shorts", action = close)
+            ShortAction(Icons.AutoMirrored.Filled.ArrowBack, androidx.compose.ui.res.stringResource(R.string.mx_close_shorts), action = close)
             Text(androidx.compose.ui.res.stringResource(R.string.nutube_tab_shorts), color = Color.White, style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp).weight(1f))
             ShortAction(if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,

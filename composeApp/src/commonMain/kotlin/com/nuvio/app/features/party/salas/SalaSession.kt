@@ -78,6 +78,10 @@ object SalaSession {
     private val _notices = MutableSharedFlow<SalaNotice>(extraBufferCapacity = 4)
     val notices = _notices.asSharedFlow()
 
+    private val _draws = MutableSharedFlow<SalaDraw>(extraBufferCapacity = 1)
+    /** The roulette's results, for everyone to watch. */
+    internal val draws = _draws.asSharedFlow()
+
     private val _videoReactions = MutableSharedFlow<String>(extraBufferCapacity = 8)
     /** Messages that are just an emoji, to float over the video. */
     val videoReactions = _videoReactions.asSharedFlow()
@@ -410,6 +414,7 @@ object SalaSession {
         when (name) {
             "room:snapshot" -> apply(payload)
             "room:ended" -> finish(SalaNotice.Ended)
+            "roulette:result" -> showDraw(payload)
             "voice:signal" -> {
                 val from = payload["from"]?.jsonPrimitive?.content ?: return
                 val data = payload["data"]?.jsonPrimitive?.content ?: return
@@ -613,6 +618,13 @@ object SalaSession {
             }
         }
         reset()
+    }
+
+    private fun showDraw(payload: JsonObject) {
+        val winner = payload["item"]?.let { runCatching { SalaJson.decodeFromJsonElement(SalaQueueItem.serializer(), it) }.getOrNull() } ?: return
+        val others = _state.value.room?.queue.orEmpty().filter { it.id != winner.id }.shuffled().take(4)
+        val cards = (others + winner).shuffled()
+        _draws.tryEmit(SalaDraw(cards, cards.indexOf(winner)))
     }
 
     private fun finish(notice: SalaNotice) {

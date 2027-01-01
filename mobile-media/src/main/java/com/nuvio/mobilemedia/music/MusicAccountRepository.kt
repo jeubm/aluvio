@@ -292,12 +292,15 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
         scope.launch {
             runCatching {
                 val item = YouTubeMediaItem.fromIds(song.videoId, song.artistId)
-                val call = if (liked) {
-                    service().mediaItemService.setLikeObserve(item)
-                } else {
-                    service().mediaItemService.removeLikeObserve(item)
+                // With the YouTube page open the engine holds its account, so borrow it for Music's.
+                YouTubeAccountScopes.asMusic(checkNotNull(appContext), library.account) {
+                    val call = if (liked) {
+                        service().mediaItemService.setLikeObserve(item)
+                    } else {
+                        service().mediaItemService.removeLikeObserve(item)
+                    }
+                    call.ignoreElements().blockingAwait()
                 }
-                call.ignoreElements().blockingAwait()
             }.onSuccess {
                 invalidate()
             }.onFailure {

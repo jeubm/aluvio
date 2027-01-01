@@ -1428,7 +1428,7 @@
     <string name="theme_ocean">Océano</string>
     <string name="theme_rose">Rosa</string>
     <string name="theme_violet">Violeta</string>
-    <string name="theme_white">Blanco</string>
+    <string name="theme_white">Mostaza</string>
     <string name="theme_custom">Personalizado</string>
     <string name="custom_theme_title">Tu degradado personalizado</string>
     <string name="custom_theme_subtitle">Elige tres colores para tu tema. Selecciona un color para editarlo.</string>
@@ -2287,7 +2287,7 @@
     <string name="updates_download_failed_http">La descarga falló con HTTP %1$d</string>
     <string name="updates_downloaded_file_missing">Falta el archivo de actualización descargado.</string>
     <string name="updates_empty_download_body">Cuerpo de descarga vacío</string>
-    <string name="updates_github_api_error">GitHub publica error de API: %1$d</string>
+    <string name="updates_github_api_error">Error del servidor de actualizaciones: %1$d</string>
     <string name="updates_no_channel_release">Aún no se ha publicado ninguna actualización.</string>
     <string name="updates_channel_title">Canal de actualizaciones</string>
     <string name="updates_channel_description">Elige el tipo de actualizaciones de la app que quieres recibir</string>
@@ -2642,4 +2642,15 @@
     <string name="addon_link_title">¿Agregar este complemento?</string>
     <string name="addon_link_message">Un enlace quiere agregar un complemento de %1$s. Acéptalo solo si tú lo pediste.</string>
     <string name="addon_link_confirm">Agregar</string>
+    <string name="sala_remote_title">Control de la TV</string>
+    <string name="sala_remote_nothing">No hay nada reproduciéndose</string>
+    <string name="sala_remote_back">Retroceder 10 segundos</string>
+    <string name="sala_remote_forward">Avanzar 10 segundos</string>
+    <string name="sala_remote_play">Reproducir</string>
+    <string name="sala_remote_pause">Pausar</string>
+    <string name="sala_remote_next">Siguiente de la cola</string>
+    <string name="sala_remote_asked">Enviado. Acéptalo en la TV.</string>
+    <string name="sala_remote_failed">No se pudo.</string>
+    <string name="sala_remote_write">Escribe en la sala</string>
+    <string name="sala_remote_send">Enviar</string>
 </resources>

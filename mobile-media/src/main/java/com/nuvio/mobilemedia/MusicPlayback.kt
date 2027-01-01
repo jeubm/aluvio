@@ -37,14 +37,14 @@ internal fun Queue(state: MusicPlayerStore.State, select: (Song) -> Unit) {
                 if (state.durationMs > 0) Slider(state.positionMs.toFloat().coerceIn(0f, state.durationMs.toFloat()),
                     { player.seekTo(it.toLong()) }, valueRange = 0f..state.durationMs.toFloat())
                 Strip {
-                    Choice("Shuffle", state.shuffle) { player.setShuffle(!state.shuffle) }
+                    Choice(androidx.compose.ui.res.stringResource(R.string.mx_shuffle), state.shuffle) { player.setShuffle(!state.shuffle) }
                     Choice("Repeat ${state.repeatMode}") { player.cycleRepeat() }
-                    Choice("Save queue") { MusicLibrary.importPlaylist(current.title, state.queue) }
-                    Choice("Clear upcoming") { player.clearUpcoming(); MusicPartyManager.clearAdditions() }
+                    Choice(androidx.compose.ui.res.stringResource(R.string.mx_save_queue)) { MusicLibrary.importPlaylist(current.title, state.queue) }
+                    Choice(androidx.compose.ui.res.stringResource(R.string.mx_clear_upcoming)) { player.clearUpcoming(); MusicPartyManager.clearAdditions() }
                 }
-                Text("Sleep timer")
+                Text(androidx.compose.ui.res.stringResource(R.string.mx_sleep_timer))
                 Strip { listOf(0, 15, 30, 45, 60, 90).forEach {
-                    Choice(if (it == 0) "Off" else "$it min", (state.sleepTimerMinutes ?: 0) == it) {
+                    Choice(if (it == 0) androidx.compose.ui.res.stringResource(R.string.mx_off) else "$it min", (state.sleepTimerMinutes ?: 0) == it) {
                         player.setSleepTimer(it.takeIf { value -> value != 0 })
                     }
                 } }

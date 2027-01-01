@@ -57,7 +57,7 @@ internal object SalaUi {
     /** The last message seen on the chat tab, for its unread count. */
     var seenChatId by mutableStateOf<String?>(null)
     /** A message that did not go out, kept until it is retried or dropped. */
-    var failed by mutableStateOf<SalaFailedMessage?>(null)
+    var failed by mutableStateOf(emptyList<SalaFailedMessage>())
     /** Orientation of the player inside a room: null follows the phone, true is full screen, false upright. */
     var landscape by mutableStateOf<Boolean?>(null)
     /** The open player shows something else than the room does. */

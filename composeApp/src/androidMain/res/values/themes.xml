@@ -5,7 +5,7 @@
     </style>
 
     <style name="Theme.Nuvio.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/startup_graphite</item>
+        <item name="windowSplashScreenBackground">@color/aluvio_splash</item>
         <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="postSplashScreenTheme">@style/Theme.Nuvio</item>
     </style>
