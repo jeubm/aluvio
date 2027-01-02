@@ -58,9 +58,13 @@ fun accentTones(accent: Int): LongArray =
         blend(accent, 0xFFFFFF, 0.5f), blend(accent, 0xFFFFFF, 0.85f),
     )
 
+/** Theme accents of the phone that sit closer to another icon's colour than to their own. */
+private val ACCENT_ICONS = mapOf(0xFFC873DC.toInt() to "violet", 0xFFF0628F.toInt() to "rose")
+
 /** The icon, among the [available] keys, closest to the theme's accent: a custom colour gets the nearest one. */
 fun iconFor(accent: Int, available: Collection<String>): String =
-    AluvioColors.ICONS.filterKeys { it in available }.minByOrNull { (_, color) ->
+    ACCENT_ICONS[accent]?.takeIf { it in available }
+        ?: AluvioColors.ICONS.filterKeys { it in available }.minByOrNull { (_, color) ->
         intArrayOf(16, 8, 0).sumOf { shift ->
             val d = ((accent shr shift) and 0xFF) - ((color.toInt() shr shift) and 0xFF)
             d * d

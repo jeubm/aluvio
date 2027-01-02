@@ -17,5 +17,7 @@ class GradientLookTest {
         val all = com.aluvio.AluvioColors.ICONS.keys
         com.aluvio.AluvioColors.ICONS.forEach { (key, color) -> assertEquals(key, com.aluvio.iconFor(color.toInt(), all)) }
         assertEquals("amber", com.aluvio.iconFor(0xFFE8A91C.toInt(), all - "gold"))
+        assertEquals("violet", com.aluvio.iconFor(0xFFC873DC.toInt(), all))
+        assertEquals("rose", com.aluvio.iconFor(0xFFF0628F.toInt(), all))
     }
 }

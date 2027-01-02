@@ -75,6 +75,9 @@ internal val SALA_ROW = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vert
 fun SalaScreen(initialCode: String, onBack: () -> Unit, onWatch: (PartyMedia) -> Unit, onWatchVideo: (String) -> Unit) {
     val state by SalaSession.state.collectAsStateWithLifecycle()
     InvitedElsewhere(initialCode, state.room?.inviteCode)
+    // The code of a link is spent once inside: it must not come back after the room ends.
+    var entered by rememberSaveable(initialCode) { mutableStateOf(false) }
+    if (state.room != null) entered = true
     ResizeForKeyboard()
     Column(Modifier.fillMaxSize().nuvioAmbientBackground().imePadding().navigationBarsPadding()) {
         val room = state.room
@@ -93,7 +96,7 @@ fun SalaScreen(initialCode: String, onBack: () -> Unit, onWatch: (PartyMedia) ->
         // No Surface here, so text would default to black.
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
             if (room == null) {
-                SalaLobby(initialCode)
+                SalaLobby(if (entered) "" else initialCode)
             } else {
                 SalaRoomPanel(state, room, Modifier.weight(1f).statusBarsPadding(), onWatch = onWatch, onWatchVideo = onWatchVideo, onBack = onBack)
             }
