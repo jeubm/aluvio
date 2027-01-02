@@ -2759,7 +2759,7 @@
     <string name="sala_not_sent">Not sent</string>
     <string name="sala_retry">Retry</string>
     <string name="video_download_channel">Video downloads</string>
-    <string name="video_download_started">Downloading; see the notification</string>
+    <string name="video_download_started">Downloading video…</string>
     <string name="video_download_done">Saved in Movies/Aluvio</string>
     <string name="video_download_failed">Could not download</string>
     <string name="video_saved_done">Saved</string>

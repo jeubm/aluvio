@@ -2614,7 +2614,7 @@
     <string name="sala_not_sent">No se envió</string>
     <string name="sala_retry">Reintentar</string>
     <string name="video_download_channel">Descargas de videos</string>
-    <string name="video_download_started">Descargando; mira la notificación</string>
+    <string name="video_download_started">Descargando video…</string>
     <string name="video_download_done">Guardado en Movies/Aluvio</string>
     <string name="video_download_failed">No se pudo descargar</string>
     <string name="video_saved_done">Guardado</string>

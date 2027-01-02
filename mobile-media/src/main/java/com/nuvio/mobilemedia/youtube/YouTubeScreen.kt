@@ -193,7 +193,7 @@ internal fun FeedGrid(
     val allShorts = state.grid.isNotEmpty() && state.grid.all { it.isShorts }
     LazyVerticalGrid(
         state = gridState,
-        columns = GridCells.Adaptive(minSize = if (allShorts) 150.dp else 340.dp),
+        columns = GridCells.Adaptive(minSize = if (allShorts) 140.dp else 340.dp),
         contentPadding = PaddingValues(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(if (allShorts) 12.dp else 0.dp),

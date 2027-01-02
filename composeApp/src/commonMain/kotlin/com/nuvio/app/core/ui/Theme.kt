@@ -102,6 +102,8 @@ private val NuvioTypography: Typography
             fontWeight = FontWeight.SemiBold,
             letterSpacing = NuvioTokens.LetterSpacing.headline,
         ),
+        // Dialog titles; without it they fall back to the system font.
+        headlineSmall = Typography().headlineSmall.copy(fontFamily = JetBrainsSans, fontWeight = FontWeight.SemiBold),
         titleLarge = TextStyle(
             fontFamily = JetBrainsSans,
             fontSize = NuvioTokens.Type.titleSm,

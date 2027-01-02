@@ -23,6 +23,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.nuvio.app.R
+import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.mobilemedia.MobileMedia
 import com.nuvio.mobilemedia.youtube.VideoDownloadRefused
 import java.io.File
@@ -192,7 +193,8 @@ internal class VideoSaveWorker(context: Context, params: WorkerParameters) : Cor
 
     private fun finished(id: Int, title: String, text: String) {
         val notifications = NotificationManagerCompat.from(applicationContext)
-        if (!notifications.areNotificationsEnabled()) return
+        // Without the permission the app itself says how it ended.
+        if (!notifications.areNotificationsEnabled()) return NuvioToastController.show("$title: $text")
         // Another id: the ongoing one is removed when the work ends.
         runCatching { notifications.notify(id + 1, notification(title).setContentText(text).build()) }
     }

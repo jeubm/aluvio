@@ -2045,7 +2045,7 @@ private fun DetailHeaderOverlay(
         Box(
             Modifier.zIndex(1f).fillMaxWidth()
                 .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background((backgroundColor ?: MaterialTheme.colorScheme.background).copy(alpha = 0.92f)),
+                .background(backgroundColor ?: MaterialTheme.colorScheme.background),
         )
     }
 
@@ -2059,7 +2059,8 @@ private fun DetailHeaderOverlay(
                     top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp,
                 )
                 .zIndex(2f),
-            containerColor = Color.Transparent,
+            // Once the page scrolls under the arrow (tablets), a disc keeps it apart from what it covers.
+            containerColor = if (statusScrim.value) MaterialTheme.colorScheme.surface else Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         )
     }

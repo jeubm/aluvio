@@ -104,7 +104,7 @@ object TraktLibraryRepository {
     init {
         TrackingProviderRegistry.registerProfileStore(TraktLibraryProfileStore)
         scope.launch {
-            var lastMarker: Pair<Int, String>? = null
+            var lastMarker: Triple<Int, Long, String>? = null
             TraktSyncRepository.state
                 .map { state -> state.snapshot.activities?.let { "${it.watchlistUpdatedAt}|${it.listsUpdatedAt}" } }
                 .distinctUntilChanged()
@@ -112,8 +112,10 @@ object TraktLibraryRepository {
                     if (marker == null) return@collect
                     val profileId = ProfileRepository.activeProfileId
                     val previous = lastMarker
-                    lastMarker = profileId to marker
-                    if (previous != null && previous.first == profileId && previous.second != marker) {
+                    // Dates from before a reset say nothing about what changed since.
+                    val generation = profileGeneration
+                    lastMarker = Triple(profileId, generation, marker)
+                    if (previous != null && previous.first == profileId && previous.second == generation && previous.third != marker) {
                         refresh(RefreshMode.CHANGED)
                     }
                 }
